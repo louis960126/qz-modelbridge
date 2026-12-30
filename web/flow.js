@@ -14,17 +14,26 @@ const Flow = (() => {
   // or the JSON envelope sent to text models. Validation also runs on import.
   function media(raw){
     check(raw&&typeof raw==='object'&&!Array.isArray(raw));
+    const videoFields=['width','height','length','steps','seed','unet','clip','vae','format'];
     const kinds={montage:['shape','format','seconds','fit','transition'],palette:[],cards:['shape','format','seconds'],classic:['width','height','model','steps','seed'],
-      wan:['width','height','length','steps','seed','unet','clip','vae','format'],workflow:['template','promptId']};
+      wan:videoFields,i2v:videoFields,workflow:['template','promptId']};
     const {kind,port}=raw,integer=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
+    const video=kind==='wan'||kind==='i2v';
     check(typeof kind==='string'&&Object.hasOwn(kinds,kind)&&(kind==='montage'||integer(port,1024,65535)));
     const keys=['kind',...(kind==='montage'?[]:['port']),...kinds[kind]];
+    if(kind==='classic'&&Object.hasOwn(raw,'cfg')){
+      check(Number.isFinite(raw.cfg)&&raw.cfg>=0&&raw.cfg<=40);keys.push('cfg');
+    }
+    if((kind==='i2v'||kind==='classic')&&Object.hasOwn(raw,'negative')){
+      check(typeof raw.negative==='string'&&raw.negative.length<=12000&&!raw.negative.includes('\0'));
+      keys.push('negative');
+    }
     check(keys.every(k=>Object.hasOwn(raw,k))&&Object.keys(raw).every(k=>keys.includes(k)));
     check(!looksPrivate(JSON.stringify(raw)));
-    if(kind==='cards'||kind==='montage'||kind==='wan')check(['mp4','webm'].includes(raw.format));
+    if(kind==='cards'||kind==='montage'||video)check(['mp4','webm'].includes(raw.format));
     if(kind==='montage')check(['contain','cover'].includes(raw.fit)&&['fade','cut'].includes(raw.transition));
     if(kind==='cards'||kind==='montage')check(['wide','portrait','square'].includes(raw.shape)&&integer(raw.seconds,1,10));
-    if(kind==='wan'||kind==='classic'||kind==='workflow'){
+    if(video||kind==='classic'||kind==='workflow'){
       const recipes=typeof ImageFlow==='undefined'?require('./image-flow.js'):ImageFlow;
       if(kind==='workflow'){
         check(typeof raw.template==='string'&&bytes(raw.template)<=256*1024&&typeof raw.promptId==='string');
@@ -36,17 +45,37 @@ const Flow = (() => {
         check(raw.promptId==='');
       }else{
         const {width:w,height:h,steps,seed}=raw;
-        check(integer(seed,0,Number.MAX_SAFE_INTEGER)&&integer(steps,1,kind==='wan'?50:80));
+        check(integer(seed,0,Number.MAX_SAFE_INTEGER)&&integer(steps,1,video?50:80));
         if(kind==='classic')check([w,h].every(v=>integer(v,64,2048)&&v%8===0));
+        else if(kind==='i2v')check(recipes.frameSizes.some(([x,y])=>w===x&&h===y)&&recipes.frameLengths.includes(raw.length));
         else check(recipes.videoSizes.some(([x,y])=>w===x&&h===y)&&recipes.lengths.includes(raw.length));
-        for(const k of kind==='wan'?['unet','clip','vae']:['model'])check(raw[k]===''||recipes.safeFile(raw[k]));
+        for(const k of video?['unet','clip','vae']:['model'])check(raw[k]===''||(video?recipes.videoFile(kind,k,raw[k]):recipes.safeFile(raw[k])));
       }
     }
     return {...raw};
   }
+  // A first frame is resolved from the current parent's receipt at run time.
+  // Never serialize its job reference, image bytes, or a filesystem path.
+  function frameParent(node,nodes){
+    const sources=node.parents.map(id=>nodes.find(n=>n.id===id)).filter(n=>n?.slot==='IMG');
+    if(sources.length!==1)return null;
+    const parent=sources[0],m=parent.media;
+    if(m.port!==node.media.port||!['classic','workflow','palette'].includes(m.kind))return null;
+    if(m.kind==='workflow'&&m.template){
+      const recipes=typeof ImageFlow==='undefined'?require('./image-flow.js'):ImageFlow;
+      if(recipes.normalize(m.template).outputs.length!==1)return null;
+    }
+    return parent;
+  }
+  function frameLinks(nodes){
+    for(const n of nodes)if(n.media?.kind==='i2v')check(frameParent(n,nodes));
+    return nodes;
+  }
   function mediaInput(node,task,results,nodes=[]){
     const montage=node.media.kind==='montage';
-    const ids=montage?node.parents.filter(id=>nodes.find(n=>n.id===id)?.slot!=='IMG'):node.parents;
+    const first=node.media.kind==='i2v';
+    if(first)check(frameParent(node,nodes));
+    const ids=montage||first?node.parents.filter(id=>nodes.find(n=>n.id===id)?.slot!=='IMG'):node.parents;
     const parts=ids.map(id=>{
       const result=results.get(id);
       check(result?.state==='done'&&typeof result.text==='string'&&result.text.trim());
@@ -168,7 +197,7 @@ const Flow = (() => {
     return output;
   }
   function save(nodes,slots,options) {
-    const roles=validate(nodes);
+    const roles=frameLinks(validate(nodes));
     const connections=exportSlots(roles.map(n=>n.slot).filter(k=>k!=='IMG'),slots);
     const format=roles.some(n=>n.slot==='IMG')?'qz-flow/2':'qz-flow/1';
     const file=printable({format,connections,roles,settings:settings(options)},slots);
@@ -198,7 +227,7 @@ const Flow = (() => {
     const tools=data?.format==='qz-flow/2'&&interactive===true;
     check(tools||data?.format==='qz-flow/1');
     check(Array.isArray(data.roles)&&tools===data.roles.some(n=>n?.slot==='IMG'));
-    const nodes=validate(data.roles),slots=tools&&Array.isArray(data.connections)&&data.connections.length===0?{}:importSlots(data.connections,catalog);
+    const nodes=frameLinks(validate(data.roles)),slots=tools&&Array.isArray(data.connections)&&data.connections.length===0?{}:importSlots(data.connections,catalog);
     check(nodes.every(n=>n.slot==='IMG'||Object.hasOwn(slots,n.slot)) && Object.keys(slots).every(id=>nodes.some(n=>n.slot===id)));
     return {nodes,slots,settings:settings(data.settings)};
   }
@@ -236,6 +265,6 @@ const Flow = (() => {
     if(looksPrivate(text)||Object.values(slots).some(s=>s.key?.trim()&&text.includes(s.key.trim())))throw new Error('private');
     return text;
   }
-  return {validate,media,mediaInput,layers,invalidate,execute,save,load,saveProfile,loadProfile,parallel,maxRoles,maxParallel,defaultParallel,relayLimit,maxFile,looksPrivate,completed,resultText};
+  return {validate,media,mediaInput,frameParent,layers,invalidate,execute,save,load,saveProfile,loadProfile,parallel,maxRoles,maxParallel,defaultParallel,relayLimit,maxFile,looksPrivate,completed,resultText};
 })();
 if (typeof module!=='undefined') module.exports=Flow;

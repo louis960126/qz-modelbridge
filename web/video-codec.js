@@ -111,17 +111,18 @@ const ClipCodec=(()=>{
     return new Blob([header,id(0x18538067),vsize(pos+index.length),info,tracks,...clusters,index],{type:'video/webm'});
   }
 
-  function specification(format,width,height,fps,sound){
+  function specification(format,width,height,fps,sound,detailed=false){
     check(['mp4','webm'].includes(format)&&[16,24,30].includes(fps)&&
       [width,height].every(n=>Number.isInteger(n)&&n>=64&&n<=1920&&n%2===0)&&width*height<=2073600,'movie_size');
     const avc=format==='mp4';
-    const video={codec:avc?'avc1.420028':'vp8',width,height,framerate:fps,bitrate:width*height>1000000?6500000:3500000,
+    const bitrate=detailed?(width*height>=800000?8000000:4500000):width*height>1000000?6500000:3500000;
+    const video={codec:avc?'avc1.420028':'vp8',width,height,framerate:fps,bitrate,
       latencyMode:'realtime',...(avc?{avc:{format:'avc'}}:{})};
     const audio=sound?{codec:avc?'mp4a.40.2':'opus',bitrate:128000,sampleRate:rate,numberOfChannels:2,...(avc?{aac:{format:'aac'}}:{})}:null;
     return {video,audio};
   }
   async function support(options){
-    const {format,width,height,fps,sound}=options,cfg=specification(format,width,height,fps,sound);
+    const {format,width,height,fps,sound,detailed}=options,cfg=specification(format,width,height,fps,sound,detailed);
     try{
       if(!globalThis.VideoEncoder||!globalThis.VideoFrame||!(await VideoEncoder.isConfigSupported(cfg.video)).supported)return false;
       return !cfg.audio||!!(globalThis.AudioEncoder&&globalThis.AudioData&&(await AudioEncoder.isConfigSupported(cfg.audio)).supported);
@@ -129,10 +130,10 @@ const ClipCodec=(()=>{
   }
   // Encode one stereo block at a time. The video duration determines the audio
   // length. A short narration is padded with silence, a long one is trimmed.
-  async function encode({width,height,fps,count,format,draw,sound,signal,progress=()=>{}}){
+  async function encode({width,height,fps,count,format,draw,sound,signal,detailed=false,progress=()=>{}}){
     check(Number.isInteger(count)&&count>=1&&count<=fps*60,'movie_size');
-    check(await support({width,height,fps,format,sound}),'movie_codec');
-    const cfg=specification(format,width,height,fps,sound);
+    check(await support({width,height,fps,format,sound,detailed}),'movie_codec');
+    const cfg=specification(format,width,height,fps,sound,detailed);
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});
     const data={width,height,fps,video:[],audio:[]};

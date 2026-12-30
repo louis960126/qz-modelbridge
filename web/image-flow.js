@@ -137,23 +137,61 @@ const ImageFlow=(()=>{
       '7':{class_type:'PreviewImage',inputs:{images:['6',0]}}
     }).graph;
   }
-  // A fixed, separately validated native Wan 2.1 T2V recipe. A movie is
-  // always a temporary list of frames. This never expands the graph importer.
+  // Only fixed recipes can load a first frame. Neither the file reader nor
+  // the video nodes are available to the user-supplied graph importer.
   const videoSchema={
     ModelSamplingSD3:[{model:'MODEL',shift:'cfg'},['MODEL'],'comfy_extras.nodes_model_advanced'],
     EmptyHunyuanLatentVideo:[{width:'latent',height:'latent',length:'frames',batch_size:'single'},['LATENT'],'comfy_extras.nodes_hunyuan']
   };
+  const firstFrameSchema={
+    Wan22ImageToVideoLatent:[{vae:'VAE',width:'latent',height:'latent',length:'frames',batch_size:'single',start_image:'IMAGE'},['LATENT'],'comfy_extras.nodes_wan']
+  };
   const videoSizes=[[832,480],[480,832],[640,640],[512,288],[288,512]];
   const lengths=[17,33,49,65,81];
-  function wan(settings){
+  const frameSizes=[[832,480],[480,832],[640,640],[1280,704],[704,1280]];
+  const frameLengths=[17,33,49,65,81,97,121];
+  function bestSize(width,height){
+    const ratio=width/height;
+    const score=([w,h])=>Math.abs(Math.log((w/h)/ratio));
+    return frameSizes.slice(0,3).sort((a,b)=>score(a)-score(b))[0];
+  }
+  const i2vFiles={
+    unet:['wan2.2_ti2v_5B_fp16.safetensors'],
+    vae:['wan2.2_vae.safetensors'],
+    clip:['umt5_xxl_fp8_e4m3fn_scaled.safetensors','umt5_xxl_fp16.safetensors']
+  };
+  function videoFile(kind,key,file){
+    if(!safeFile(file)||!own(i2vFiles,key))return false;
+    const name=file.split(/[\\/]/).at(-1).toLowerCase();
+    const match=i2vFiles[key].some(f=>name===f.toLowerCase());
+    return kind==='i2v'?match:kind==='wan'&&(key==='clip'||!match);
+  }
+  function frameCrop(sw,sh,width,height){
+    check([sw,sh,width,height].every(v=>int(v,1,4096)),'image_size');
+    // Match common_upscale(..., "bilinear", "center"), including ties-to-even.
+    const round=n=>n%1===0.5?Math.round(n/2)*2:Math.round(n);
+    const old=sw/sh,ratio=width/height;
+    const x=old>ratio?round((sw-sw*(ratio/old))/2):0;
+    const y=old<ratio?round((sh-sh*(old/ratio))/2):0;
+    check(sw>2*x&&sh>2*y,'image_aspect');
+    return {x,y,w:sw-2*x,h:sh-2*y};
+  }
+  const wan=settings=>videoPlan(settings,null);
+  function wanImage(settings,filename='QZ_first_frame.png'){
+    check(typeof filename==='string'&&/^QZ_(?:first_frame|input_[0-9a-f]{36})\.png$/.test(filename),'image_upload');
+    return videoPlan(settings,filename);
+  }
+  function videoPlan(settings,filename){
     check(record(settings)&&Object.keys(settings).every(k=>
       ['unet','clip','vae','positive','negative','seed','width','height','steps','length'].includes(k)),'image_graph');
     const {unet,clip,vae,positive,negative='',seed,width,height,steps,length}=settings;
-    check([unet,clip,vae].every(safeFile),'image_model');
+    for(const [key,file] of Object.entries({unet,clip,vae}))
+      check(videoFile(filename?'i2v':'wan',key,file),filename?'image_i2v_model':'image_model');
     check(bounds.text(positive)&&positive.trim()&&bounds.text(negative),'image_prompt');
     check(bounds.seed(seed),'image_seed');
     check(int(steps,1,50),'image_value');
-    check(videoSizes.some(([w,h])=>width===w&&height===h)&&lengths.includes(length)&&width*height*length<=34000000,'image_size');
+    const sizes=filename?frameSizes:videoSizes,durations=filename?frameLengths:lengths;
+    check(sizes.some(([w,h])=>width===w&&height===h)&&durations.includes(length)&&width*height*length<=(filename?110000000:34000000),'image_size');
     check(!privatePattern.test(JSON.stringify(settings)),'image_private');
     const graph={
       '1':{class_type:'UNETLoader',inputs:{unet_name:unet,weight_dtype:'default'}},
@@ -168,7 +206,12 @@ const ImageFlow=(()=>{
       '9':{class_type:'VAEDecode',inputs:{samples:['7',0],vae:['8',0]}},
       '10':{class_type:'PreviewImage',inputs:{images:['9',0]}}
     };
-    return {graph,outputs:['10'],video:{width,height,count:length,fps:16},
+    if(filename){
+      graph['11']={class_type:'LoadImage',inputs:{image:filename+' [temp]'}};
+      graph['6']={class_type:'Wan22ImageToVideoLatent',inputs:{vae:['8',0],width,height,length,batch_size:1,start_image:['11',0]}};
+      graph['7'].inputs.cfg=5;
+    }
+    return {graph,outputs:['10'],video:{width,height,count:length,fps:filename?24:16},...(filename?{filename}:{}),
       prompts:[{node:'4',polarity:'positive',text:positive},{node:'5',polarity:'negative',text:negative}],
       models:[{node:'1',key:'unet_name',value:unet},{node:'3',key:'clip_name',value:clip},{node:'8',key:'vae_name',value:vae}],
       samplers:[{node:'7',key:'seed',value:seed}],totalSteps:steps};
@@ -228,6 +271,6 @@ const ImageFlow=(()=>{
     return {formats,fit,invert,background:parseInt(background.slice(1),16)};
   }
   const colorsFrom=text=>[...new Set((String(text).match(/#[0-9a-f]{6}(?![0-9a-f])/gi)||[]).map(s=>s.toUpperCase()))].slice(0,8);
-  return {schema,videoSchema,videoSizes,lengths,wan,cards,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
+  return {schema,videoSchema,firstFrameSchema,videoSizes,lengths,frameSizes,frameLengths,bestSize,wan,wanImage,videoFile,i2vFiles,frameCrop,cards,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
 })();
 if(typeof module!=='undefined')module.exports=ImageFlow;

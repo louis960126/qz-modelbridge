@@ -334,7 +334,8 @@ const LANG = {
         ["讓代理人接手製作","到「代理人團隊」選「新增 ComfyUI 節點」。勾選要接收的角色，或不勾選，直接使用任務文字。每次送出前都能修改、核准或拒絕。"],
         ["不用模型也能做圖","先啟動本機 ComfyUI。在「配色預覽圖」輸入 1 到 8 組色碼，或用「調整圖片尺寸」製作最多四種尺寸。可下載 PNG、JPG 或 WebP。ComfyUI 可能保留你核准送出的原圖與工作紀錄。"],
         ["照片或文字做影片","在「照片做影片」加入照片或文字卡，調整字幕、順序、停留時間和旁白，選 MP4 或 WebM，再按「輸出影片」。不需 ComfyUI。若從代理人流程做文字卡影片，則由 ComfyUI 製作背景。"],
-        ["使用影片模型","在「AI 生成影片」檢查連線，選擇相容的 Wan 2.1 模型、文字編碼器和 VAE，輸入提示詞並確認。工作台會取回暫存影格，在這個分頁組成影片。重新整理前請先下載。"]
+        ["讓 SDXL 的圖片動起來","到「代理人團隊」套用「SDXL 產圖 → Wan 2.2 圖片轉影片」，或在圖片成果按「用這張圖做 Wan 影片」。勾選一個出圖節點當首幀，動作可交給文字角色設計。核對構圖後再送出。"],
+        ["選擇影片模型","「AI 生成影片」可選 Wan 2.1 文字生成影片或 Wan 2.2 TI2V 5B 圖片轉影片。後者也可直接選本機圖檔。請檢查連線及模型。這個分頁會把暫存影格組成影片，重新整理前請先下載。"]
       ],
       [
         [
@@ -938,7 +939,8 @@ const LANG = {
         ["Add a node to your team","In Agent team, choose Add ComfyUI node. Select the roles that supply its input or leave them unchecked to use the task. Edit, approve or decline the input before submission."],
         ["Start with no model files","Start trusted local ComfyUI. Preview 1–8 colors or use Resize image for up to four sizes. Download a PNG, JPG or WebP. ComfyUI may retain approved uploads and history."],
         ["Turn photos and text into a video","In Photo video, add photos or title cards, set captions and timing and add narration. Export MP4 or WebM without ComfyUI. In a team, title videos use ComfyUI to render backgrounds."],
-        ["Generate with a video model","In AI video, check the connection and choose compatible Wan 2.1, text encoder and VAE weights. Enter a prompt and review. This tab encodes the temporary frames. Download before refreshing."]
+        ["Animate an SDXL image","Choose SDXL image → Wan 2.2 video in Agent team, or Animate with Wan on an image. Use one prior image node and optional motion writers. Check the crop before approving."],
+        ["Choose a video model","AI video supports Wan 2.1 text to video and Wan 2.2 TI2V 5B image to video, including local files. Check the connection and model files. This tab encodes temporary frames. Download before reloading."]
       ],
       [
         [
