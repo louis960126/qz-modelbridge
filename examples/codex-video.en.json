@@ -1,0 +1,41 @@
+{
+  "format": "qz-flow/2",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "Video writer",
+      "duty": "Write a short video script for the brief. Return exactly three plain text lines. Begin each with a six-digit #RRGGBB color, then one space and a caption up to 45 characters. No headings, explanations, numbering or code fences.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "ComfyUI · Portrait clip",
+      "duty": "Render after approval.",
+      "slot": "IMG",
+      "parents": [
+        "n1"
+      ],
+      "media": {
+        "port": 8188,
+        "kind": "cards",
+        "shape": "portrait",
+        "seconds": 3,
+        "format": "mp4"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}

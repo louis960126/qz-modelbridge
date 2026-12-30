@@ -60,6 +60,8 @@ The public API checker covers the listed HTTP contracts and model candidates. It
 - Keep the Claude Desktop path manual. This build does not run Claude Code. See [Anthropic's conditions](https://code.claude.com/docs/en/legal-and-compliance).
 - Check [Antigravity plans and credits](https://antigravity.google/docs/plans/) for model pools and overage settings and the [Copilot CLI ACP reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server) for supported controls.
 - Review [ComfyUI server routes](https://docs.comfy.org/development/comfyui-server/comms_routes) against the installed version. Start with a weight-free palette, verify known pixels, then check a resize, queue removal and an unsupported node. Confirm model inference separately with a compatible local checkpoint.
+- Import a media-only team. Decline a submission and resume without rerunning completed work. Check that a missing model stops the workflow before text dispatch, and that neither the CLI nor the text bridge accepts media roles.
+- Decode exported MP4 and WebM files with an independent decoder. Check timestamps, frame counts, captions, first and last frames, order, narration timing and all three image formats. Record any simulated transport separately from actual weight inference.
 
 No third-party app binary or model is included. Keep the project [MIT license](../LICENSE), the [third-party notices](../THIRD_PARTY.md) and the runtime license intact. Check provider terms before redistribution. A local smoke test alone cannot establish distribution rights.
 

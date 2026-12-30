@@ -1,18 +1,72 @@
-# Turn a team proposal into a ComfyUI palette
+# Make pictures and videos with your agents
 
-[繁體中文](comfy.zh-TW.md) · [App access and agent teams](apps.md) · [README](../README.md)
+[繁體中文](comfy.zh-TW.md) · [App access and reviews](apps.md) · [README](../README.md)
 
-Start a trusted [ComfyUI installation](https://docs.comfy.org/installation/desktop/install) on the same computer. ModelBridge connects only to `127.0.0.1` and installs no models. The palette example needs no text model, image weights or API key.
+## Start in the team editor
 
-## Get your first PNG
+1. Start a trusted [ComfyUI installation](https://docs.comfy.org/installation/desktop/install) on this computer. ModelBridge connects to `127.0.0.1`. Match the port to your server. The initial setting is `8188`.
+2. In **Agent team**, select the role that will supply text and click **Add ComfyUI node**. Pick an output and check the input roles below it. Clear the selection to use the task directly. An image sequence needs at least one image source.
+3. Choose **Check connection & models** to inspect the selected port and available weights. The local editing node only needs your browser. Each node takes one of the team's 32 places. Media reviews run one at a time.
+4. Run the team. Inspect each node's actual text, settings and destination after the text roles finish. Edit this submission, then choose **Approve and queue** or **Approve and edit**. A declined job pauses dependent work.
+5. Select a completed node to see its output. Use **Preview & export** for image formats. You can play and download videos directly. Save your work before leaving or reloading the tab.
 
-1. Open **ComfyUI**. Enter the port shown by your running ComfyUI instance. ModelBridge starts with `8188`. Choose **Check connection** and look for the version, checkpoint count and queue. Zero checkpoints is fine for a palette.
-2. Choose **Color palette**. Keep 1200 × 400 and replace the color field with `#162B38 #FFFAEE #006C61 #D97732 #8FB6C5`. You should see five swatches. Select a swatch to adjust it.
-3. Leave **Also save in the ComfyUI output folder** unchecked. Select **Review and queue**, verify the colors, size and temporary preview setting, then confirm. When **Jobs in this tab** shows the job is complete, choose **Download PNG** in **Image preview**.
+| Output | Input | Requirements |
+| --- | --- | --- |
+| Title card video | One to four short lines, optional six-digit colors | Built-in ComfyUI nodes, no weights |
+| Color preview | One to eight distinct `#RRGGBB` colors | Built-in ComfyUI nodes, no weights |
+| Text to image | A scene description | A compatible image checkpoint |
+| Image API workflow | Select one prompt to replace | A ComfyUI API graph and its models |
+| AI video · Wan 2.1 | A visual description with motion and camera direction | Compatible T2V weights, text encoder and VAE |
+| Image sequence | Earlier image nodes and optional text roles for captions | Completed images. Editing queues no more renders. |
 
-Check for a 1200 × 400 image with five stripes, each 240 pixels wide. This verifies local communication, built-in nodes, queueing and image retrieval. Text to image still requires compatible model weights.
+![Two ComfyUI nodes create the images for a local video editing node.](img/node.png)
 
-![The built-in palette nodes produce a local PNG. Adjust colors individually before submitting.](img/comfy.png)
+## Import a working example
+
+Use **Agent team → Import flow**. Save anything you need first. Import replaces the current connections, task and results. All three examples need local ComfyUI. They run without image or video weights. Only the first needs a text model.
+
+- [Codex copy to portrait video](../examples/codex-video.en.json). Check your app account and usage source, ask Codex for three lines about an event, then review the text and the video submission. The three cards each last three seconds. The output is a 720 × 1280 MP4. Use **Edit cards & narration** to continue.
+- [Your own script to landscape video](../examples/comfy-cards.en.json). Paste the three lines below into the task. Only the background colors and dimensions go to ComfyUI. Once the backgrounds arrive, the browser adds titles and motion. Each card lasts 1–10 seconds at 24 fps.
+- [Two images to local video](../examples/comfy-montage.en.json). Enter `#193977 #2661D4 #00A5BA` as the task and approve the first image. For the second, change the colors to `#762970 #EF7752 #FFBF68`. Once you see both thumbnails, enter “The coast at dawn” and “The city at sunset” on separate lines. The result follows selection order. Allow at most one caption per picture, 20 pictures and 60 seconds total. If you have a checkpoint, switch the first two nodes to text to image.
+
+```text
+#164DB6 Meet us on Saturday
+#12746B Follow the cycle path
+#6730A1 Catch the first light by the sea
+```
+
+Text roles receive summaries of media. They cannot inspect the actual pictures or clips. Exported flows keep role instructions, chosen model filenames and imported graphs. Check all prompts before sharing. Workflows with media require interactive review and cannot run through the terminal or local text API.
+
+## Edit photos, titles and narration without ComfyUI
+
+1. Open **Images & video → Photo video**. Add photos or paste the three lines above into **Title cards** and choose **Add title cards**. Use PNG, JPG or WebP files up to 12 MiB each.
+2. Edit captions, use the arrows to reorder scenes and set each duration from 0.5 to 10 seconds. Allow at most 20 scenes and 60 seconds overall. Use **Fit whole image** to preserve the entire photo.
+3. Choose **Add narration** for a recording you have the right to use. MP3, M4A and WAV are supported up to 20 MiB and three minutes, mono or stereo. Audio starts at zero. Excess audio is trimmed and a short track leaves a silent tail.
+4. Choose landscape, portrait or square at 720p or 1080p and 24 or 30 fps. Play the preview, choose **Export video** and download when ready. MP4 uses H.264 with optional AAC. WebM uses VP8 with optional Opus.
+
+![Reorder photos and titles, add narration and choose shape, timing and transitions.](img/movie.png)
+
+Local encoding uses browser [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API). Actual support depends on the browser and operating system. If encoding fails, switch formats, try a recent Chrome or Edge or lower the resolution to 720p. Photos, captions, narration and unsaved video in this editor stay in the current tab.
+
+## Generate new frames with Wan 2.1
+
+Check [ComfyUI's Wan 2.1 guide](https://docs.comfy.org/tutorials/video/wan/wan-video) and [model license](https://huggingface.co/Comfy-Org/Wan-2.1) before choosing your files. No weights are bundled or downloaded. Use a text-to-video model, compatible UMT5 encoder and Wan VAE. The list shows candidates. Check compatibility separately.
+
+1. Choose **AI video · Wan 2.1** in the team editor and click **Check connection & models**. For a standalone job, use **Images & video → AI video → Check connection**.
+2. Choose the three corresponding `.safetensors` files. Start small with 512 × 288, 17 frames and a prompt such as “Static camera, morning light on the coast, small waves rolling onto sand.” The supported lengths are 17, 33, 49, 65 and 81 frames at 16 fps. Choose 1–50 steps. Time and VRAM requirements depend on the model and settings.
+3. Check the files, prompts, dimensions and steps before approving. The browser retrieves the temporary frames in order and encodes a silent clip. If encoding fails while frames remain readable, try building in another format without rerunning the model.
+
+**Verification** — ComfyUI 0.50.0 rendered backgrounds, palettes and resized images for 0.4.0. Actual local video editing and encoding were verified. Wan tests covered settings, controlled frame order and encoding. Image and video weight inference remains unverified.
+
+## Preview a color palette
+
+1. In **Images & video → Image tools**, enter your local port and select **Check connection**. The palette works even when the checkpoint count is zero.
+2. Select **Color palette**, keep 1200 × 400 and enter `#162B38 #FFFAEE #006C61 #D97732 #8FB6C5`. Select a color to adjust it.
+3. Select **Review and queue** and confirm. Download PNG, JPG or WebP. JPG uses a white matte for transparency. Browser conversion needs no extra ComfyUI job.
+
+![A five-color preview rendered with built-in nodes.](img/comfy.png)
+
+The palette team shortcut keeps your task and connections, clears prior results and sets up three text roles plus an image node. The older [three-role Codex workflow](../examples/codex-palette.en.json) also works. **Open in ComfyUI** from a text reply only fills in the form. A selected prompt field in an imported workflow takes priority. Otherwise at least two distinct six-digit colors fill the palette with the first eight unique codes. Other text goes into a positive image prompt.
 
 To inspect an actual graph, choose **Import workflow** and load [brand-palette.api.json](../examples/brand-palette.api.json). This is ComfyUI API JSON. Load agent team files separately in the team editor.
 
@@ -21,32 +75,9 @@ To inspect an actual graph, choose **Import workflow** and load [brand-palette.a
 1. In the palette preview, choose **Resize this image**. Alternatively, select **Resize image** → **Choose image** and pick a local PNG, JPG or WebP file. Input limits are 12 MiB, 32 megapixels and 16,000 pixels per side.
 2. Select **Square** 1080 × 1080, **Landscape** 1280 × 720, **Portrait** 1080 × 1920 and **Post** 1080 × 1350. You can substitute **Link card** or **Custom**. Pick one to four distinct sizes, each side 64–2048 pixels, with at most 8,388,608 output pixels combined.
 3. Use **Fit and pad** to keep all five swatches. Choose a **Padding and matte** color. **Crop to fill** can cut off the sides. **Stretch to fill** changes proportions. Select **Invert image colors** only if you want a negative.
-4. Choose **Review and queue**. Check dimensions and storage before confirming. When complete, use the numbered buttons below the preview to inspect each image and choose **Download PNG** for each one.
+4. Choose **Review and queue**. Check dimensions and storage before confirming. When complete, use the numbered buttons below the preview to inspect each image and choose a download format for each one.
 
 The browser uses the first frame, flattens transparency onto the matte and downsamples sources over 4096 pixels per side or 3 megapixels. After confirmation, a re-encoded PNG goes to local ComfyUI temporary storage. Resize restricts `LoadImage` to the image uploaded for this request. Both source and results may remain on disk. Imported API graphs still exclude file readers. Local checks with ComfyUI 0.50.0 covered palette rendering and four-size output using built-in nodes. Model inference was outside those checks.
-
-## Ask your agents for a brand palette
-
-In **Color palette**, choose **Set up palette team**. This replaces the old team and clears its results. It keeps the task text and reuses the connections of the first three roles, falling back to the first role's connection for any missing role. Save your previous workflow first. You can also import [the Codex palette workflow](../examples/codex-palette.en.json) in **Agent team**. Import resets connections and task text. Check sign-in and the model, then enter the brief in **Team task**. Text generation uses your provider's quota.
-
-```text
-Design a mobile booking page palette for a coastal bicycle rental shop.
-People will use it outdoors. Make the main button easy to distinguish
-from a low-availability warning. Aim for a fresh, dependable look.
-
-The first analyst should propose five colors, their uses and text pairings.
-The second should check readability and color vision accessibility,
-including one cue that works without color.
-The editor should choose dark text, primary, secondary, accent
-and light background in that order.
-Return only five distinct six-digit HEX colors in the final response,
-each starting with # and separated by a space.
-```
-
-Run the team and approve each result requiring review. On the completed final role, choose **Open in ComfyUI**. Check the color order before queueing. Inspect actual text contrast in the final layout.
-
-- You can transfer a complete model reply or a finished role's output. When editing an imported workflow with a selected prompt node, the text goes to that node first.
-- Otherwise, at least two distinct six-digit HEX codes select the palette. It keeps the first eight unique `#RRGGBB` values in order. Other text fills the positive prompt in **Text to image**. Transferring text leaves the job unqueued.
 
 ## Choose a rendering route when you have weights
 
@@ -60,7 +91,7 @@ Run the team and approve each result requiring review. On the completed final ro
 
 ## Queue, cancellation and data retention
 
-After checking the local connection, find ComfyUI in **Usage**. Use the pin to show or hide its status in the **Desktop widget**. Image jobs are counted separately from text model requests and tokens. Use the widget to track queue and rendering status, then return to **ComfyUI** to preview and download images.
+After checking the local connection, find ComfyUI in **Usage**. Use the pin to show or hide its status in the **Desktop widget**. Media jobs are counted separately from text model requests and tokens. Use the widget to track queue and rendering status, then return to **Images & video** to preview and download files.
 
 - For a **Queued** job, choose **Remove from queue** and confirm the status changes to **Removed from queue**. A job that has started rendering continues. Closing ModelBridge does not stop submitted work.
 - Choose **Refresh status** if the state is unclear. If submission was unconfirmed, check ComfyUI's queue and history before retrying to avoid duplicate jobs. Select **Retry image** if a completed image fails to load.

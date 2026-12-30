@@ -3,27 +3,27 @@
 const LANG = {
   "zh": {
     "workspace": "工作區",
-    "guardOn": "本分頁已封鎖雲端金鑰 API",
-    "guardOff": "雲端金鑰 API 仍可使用",
-    "guardBlock": "封鎖計費 API",
-    "guardAllow": "允許計費 API",
+    "guardOn": "本分頁已停用雲端 API 金鑰",
+    "guardOff": "本分頁可使用雲端 API 金鑰",
+    "guardBlock": "停用雲端 API 金鑰",
+    "guardAllow": "允許使用雲端 API 金鑰",
     "guardLimit": "只限制本分頁的雲端金鑰連線。本機轉送、原廠方案或額外用量、其他分頁與匯出的程式仍可能計費。",
     "guardNotice": "清除本分頁的雲端金鑰與帳號模型清單，停止含雲端金鑰的轉接。保留已選模型 ID、分工、結果與原廠授權。已送出的請求仍可能計費。",
     "guardUnlock": "允許重新填入金鑰並呼叫雲端 API。舊金鑰與先前的轉接不會復原。",
-    "guardStorage": "瀏覽器無法記住這個設定。重新整理後請確認封鎖狀態。",
-    "guarded": "計費 API 已封鎖。可查看公開目錄，若要呼叫此服務請到「連線設定」解除封鎖。",
+    "guardStorage": "瀏覽器無法記住這個設定。重新整理後請確認雲端 API 金鑰是否已停用。",
+    "guarded": "本分頁已停用雲端 API 金鑰，仍可查看公開目錄。請到「連線設定」重新允許使用。",
     "teamSize": "代理人數",
     "teamShape": "分工方式",
     "applySize": "套用人數",
     "concurrency": "同時執行上限",
     "jumpRole": "查看角色",
     "distribute": "批次分派連線",
-    "distributeHint": "依角色順序輪流分配勾選的連線。請先在團隊模型連線填好模型與必要設定。套用前會顯示完整變更，還不會送出任務。",
+    "distributeHint": "依文字角色順序輪流分配勾選的連線。ComfyUI 節點維持原設定。請先在團隊模型連線填好模型與必要設定。套用前會顯示完整變更，還不會送出任務。",
     "allocateGroup": "分派對象",
     "everyRole": "全部角色",
-    "firstRoles": "起始角色，沒有上游",
-    "finalRoles": "最終交付，沒有下游",
-    "allocateNote": "有 {n} 位角色會改用其他連線。異動角色與其下游的舊成果會清除，其餘保留。",
+    "firstRoles": "起始角色，不接收其他成果",
+    "finalRoles": "最終成果，不再交給其他角色",
+    "allocateNote": "有 {n} 位角色會改用其他連線。變更的角色和使用其成果的後續步驟會清除舊結果，其餘保留。",
     "chooseSlots": "請至少勾選一組可用的連線。",
     "reviewChanges": "查看變更",
     "filterResults": "成果篩選",
@@ -51,8 +51,8 @@ const LANG = {
     "lab": "模型工作台",
     "monitor": "使用監控",
     "desk": "桌面小窗",
-    "shortNav": ["模型","授權","團隊","繪圖","監控","轉接","程式","版本","教學"],
-    "comfy": "ComfyUI 繪圖",
+    "shortNav": ["模型","授權","團隊","影音","監控","轉接","程式","版本","教學"],
+    "comfy": "圖片與影片",
     "applications": "應用程式授權",
     "inviteApps": "連接 Codex 或 Antigravity，或用 Claude 桌面版手動交接，不必填入 API 金鑰。",
     "relay": "本機 API",
@@ -68,12 +68,12 @@ const LANG = {
     "intro": {
       "lab": "選一個服務試問，或用同一道題比較兩個模型。",
       "applications": "先確認用量來源，再選模型與角色。各家程式負責自己的登入與額度。",
-      "comfy": "帶入模型或代理人的文字，確認後送到這台電腦的 ComfyUI。也可以直接匯入 API 工作流。",
+      "comfy": "用照片和文字卡製作短片，或連接本機 ComfyUI 生成圖片與影片。",
       "monitor": "檢視這個分頁的模型用量、耗時與執行狀態。點選圖示就能換外觀。",
       "relay": "讓本機程式透過 OpenAI Chat Completions 介面呼叫一個模型，或整組代理人。",
       "code": "用標準函式庫送出第一個文字請求，免裝第三方套件。",
       "help": "用現有的本機服務或 API 金鑰完成第一次實際串接。",
-      "agents": "設定角色、模型與交接順序。只有指定的上游成果會進入下一步。",
+      "agents": "設定角色與交接順序，也能把 ComfyUI 加進團隊製作圖片和影片。",
       "versions": "檢查 API 規格與可用模型，保留已選定的版本。"
     },
     "question": "輸入內容",
@@ -108,7 +108,7 @@ const LANG = {
     "save": "下載",
     "setup": "如何執行",
     "kitHint": "匯出保留模型名稱與目標網址，不含金鑰、系統提示、問題或文件。範例採單輪非串流請求，請先檢查目的地。雲端可能計費。",
-    "foot": "使用統計僅留在本機 · 查新設定請見「版本與更新」",
+    "foot": "使用統計只留在本機 · 更新設定請見「版本與更新」",
     "cancel": "取消",
     "proceed": "確認繼續",
     "eligible": "符合條件並繼續",
@@ -197,9 +197,9 @@ const LANG = {
       "錯誤排查",
       "代理人分工",
       "團隊 API",
-      "選版與更新",
+      "版本與更新",
       "訂閱與核准",
-      "ComfyUI",
+      "圖片與影片",
       "使用監控"
     ],
     "lessonAsk": "切換提供者會清空 A 欄的金鑰與模型，並清除先前的回覆。",
@@ -273,11 +273,11 @@ const LANG = {
         ],
         [
           "確認每一步的資料去向",
-          "點角色卡，選擇連線、職責與要接收的上游。每個角色都會看到整份任務。上游結果若交給雲端角色，也會傳給該服務。"
+          "點選角色卡，指定模型、職責和要接收的成果。文字角色會看到完整任務。勾選前面角色時，這些結果也會送到指定的模型服務。"
         ],
         [
           "分段驗收與重跑",
-          "勾選階段暫停，填入任務並執行。先讀完第一階段，再繼續整合。可篩選最終交付或需要處理的角色。只重試未完成項目時保留其他成果，重跑某角色則一併更新其下游。"
+          "勾選階段暫停，填入任務並執行。先讀完第一階段，再繼續整合。可篩選最終交付或需要處理的角色。只重試未完成項目時保留其他成果，重新執行某個角色時，也會更新用到這份成果的後續步驟。"
         ],
         [
           "留下可重用的流程",
@@ -287,7 +287,7 @@ const LANG = {
       [
         [
           "整理一個終點",
-          "只用本機模型或 API 金鑰，最多 20 位角色。讓最後一位接收各分支。取消階段暫停，再按「轉成本機 API」。原廠應用程式須逐次核准，只能在工作台使用。"
+          "僅限使用本機模型或 API 金鑰的純文字團隊，最多 20 個角色。讓最後一位接收各分支。取消階段暫停，再按「轉成本機 API」。原廠應用程式和影音節點需逐次核准，只能在工作台使用。"
         ],
         [
           "從已有的程式呼叫",
@@ -300,8 +300,8 @@ const LANG = {
       ],
       [
         [
-          "先選型號與 API",
-          "從工作台選雲端供應商，按「從候選清單選型」，免填金鑰即可產生程式碼。要驗證生成，請用自己的金鑰讀取帳號清單並發送短問題。"
+          "選擇模型和 API 版本",
+          "從工作台選雲端供應商，按「從清單選擇模型」，免填金鑰即可產生程式碼。要驗證生成，請用自己的金鑰讀取帳號清單並發送短問題。"
         ],
         [
           "固定連線",
@@ -309,7 +309,7 @@ const LANG = {
         ],
         [
           "更新與離線",
-          "開啟每週更新後，每隔七天使用時核對公開規格與候選目錄。已授權讀取的模型則在同一分頁查新。可分別取消勾選，或用 --offline 啟動。"
+          "開啟每週更新後，每隔七天使用時核對公開規格與候選目錄。已授權的模型清單也會在同一分頁檢查更新。可分別取消勾選，或用 --offline 啟動。"
         ]
       ],
       [
@@ -323,7 +323,7 @@ const LANG = {
         ],
         [
           "親自審核交付",
-          "逐份確認內容、計費來源和接收角色。拒絕會擋住用到該成果的下游。核准不會授予檔案或命令權限。工作台不會自動改用其他服務，原廠額度依各帳戶為準。"
+          "逐份確認內容、計費來源和接收角色。若拒絕交付，使用該成果的後續步驟會暫停。核准不會授予檔案或命令權限。工作台不會自動改用其他服務，原廠額度依各帳戶為準。"
         ],
         [
           "Claude 桌面版手動交接",
@@ -331,22 +331,10 @@ const LANG = {
         ]
       ],
       [
-        [
-          "連到這台電腦",
-          "先自行啟動可信任的 ComfyUI，輸入它正在使用的連接埠，按「檢查連線」。工作台不會安裝節點或下載模型。"
-        ],
-        [
-          "不必先下載生圖模型",
-          "用「品牌色票」帶入 1 到 8 組 #RRGGBB。也可選「圖片套尺寸」製作最多四種尺寸。核准後，來源會重編碼成 PNG 送到 ComfyUI 暫存，請留意本機可能保留檔案。"
-        ],
-        [
-          "從團隊接手",
-          "按成品下方「帶到 ComfyUI」。若已匯入可編輯文字的 API 工作流，就帶入指定節點。否則兩組以上色碼會帶到色票，其他文字會填入正向提示詞。請檢查後自行排隊。"
-        ],
-        [
-          "檢視與下載",
-          "文字生圖需要相容的本機 checkpoint，或可支援的 API 格式工作流。預設只做暫存預覽，可自行下載 PNG。只有尚在排隊的單件工作可以嘗試移除。"
-        ]
+        ["讓代理人接手製作","到「代理人團隊」選「新增 ComfyUI 節點」。勾選要接收的角色，或不勾選，直接使用任務文字。每次送出前都能修改、核准或拒絕。"],
+        ["不用模型也能做圖","先啟動本機 ComfyUI。在「配色預覽圖」輸入 1 到 8 組色碼，或用「調整圖片尺寸」製作最多四種尺寸。可下載 PNG、JPG 或 WebP。ComfyUI 可能保留你核准送出的原圖與工作紀錄。"],
+        ["照片或文字做影片","在「照片做影片」加入照片或文字卡，調整字幕、順序、停留時間和旁白，選 MP4 或 WebM，再按「輸出影片」。不需 ComfyUI。若從代理人流程做文字卡影片，則由 ComfyUI 製作背景。"],
+        ["使用影片模型","在「AI 生成影片」檢查連線，選擇相容的 Wan 2.1 模型、文字編碼器和 VAE，輸入提示詞並確認。工作台會取回暫存影格，在這個分頁組成影片。重新整理前請先下載。"]
       ],
       [
         [
@@ -389,7 +377,7 @@ const LANG = {
       "not_found": "找不到模型或路徑。請核對 ID 及 API 類型。",
       "empty": "沒有可用文字，請確認模型支援對話。",
       "blocked": "供應商未提供一般文字回覆，請檢查內容與服務政策。",
-      "tools": "收到工具呼叫。本版只支援文字。",
+      "tools": "這個模型回傳了工具呼叫。文字對話只接收文字，請到代理人團隊新增 ComfyUI 節點製作圖片或影片。",
       "no_budget": "達到上限但沒有可顯示文字，請檢查輸出額度。",
       "incomplete": "回覆未完整結束。請勿把片段視為完整答案。",
       "too_large": "回覆超出大小限制。",
@@ -406,7 +394,7 @@ const LANG = {
       "team_pause": "先在代理人團隊取消勾選階段暫停，才能啟用團隊 API。",
       "team_end": "API 需要一個最終角色。請讓最後一位整合所有分支。",
       "team_input": "團隊 API 只接受一則 user 文字訊息。",
-      "offline": "離線啟動已封鎖雲端呼叫與公開查新。仍可查閱內附目錄與產生程式碼。請另確認本機模型服務不會對外轉送。"
+      "offline": "離線啟動已封鎖雲端呼叫與公開資料更新。仍可查閱內附目錄與產生程式碼。請另確認本機模型服務不會對外轉送。"
     },
     "detect": "偵測本機服務",
     "detecting": "正在檢查 Ollama 和 LM Studio…",
@@ -441,8 +429,9 @@ const LANG = {
     "addSlot": "新增連線",
     "tree": "代理人組織圖",
     "addRole": "新增角色",
-    "openFlow": "匯入流程",
-    "saveFlow": "匯出流程",
+    "addComfy": "新增 ComfyUI 節點",
+    "openFlow": "匯入代理人分工",
+    "saveFlow": "匯出代理人分工",
     "task": "交給團隊的任務",
     "pause": "每個階段結束後暫停",
     "clearTeam": "清除結果",
@@ -467,15 +456,15 @@ const LANG = {
     "assign": "先在「團隊模型連線」設定此角色所用的服務、模型與金鑰。",
     "invalidFlow": "請檢查角色、職責與流程格式。",
     "teamConfirm": "確認執行這批代理人",
-    "teamNotice": "每個角色會收到任務和指定上游的輸出。不同服務間會傳遞這些文字，雲端可能各自收費。最多 {n} 次請求，每次上限 {limit} tokens。",
+    "teamNotice": "文字角色會收到任務和你勾選的前一步成果。不同服務間會傳遞這些文字，雲端可能各自收費。最多 {n} 次請求，每次上限 {limit} tokens。",
     "flowSafe": "匯出包含角色名稱、職責、連線與模型 ID，不含金鑰、任務或執行結果。請確認職責沒有機敏資訊。",
     "flowReplace": "將取代目前角色、連線和執行成果。匯入的金鑰一律留空。",
     "templateReplace": "將取代現有角色與執行結果，保留模型連線。",
     "flowPrivate": "內容可能包含金鑰，已停止匯出。",
     "noQuestion": "請填入團隊任務。",
     "reqCount": "{n} 個角色 · 單次上限 {limit} tokens",
-    "retry": "重跑並更新下游",
-    "retryHint": "將清除這個角色和所有下游的舊結果，其他分支保留。",
+    "retry": "重試並更新後續步驟",
+    "retryHint": "這個角色和使用其成果的後續步驟都會重新執行。其他分支的結果會保留。",
     "teamEdit": "修改輸入會清空既有結果。",
     "checkFlow": "請檢查這份流程的角色指令和模型目的地再執行。",
     "phases": {
@@ -483,10 +472,10 @@ const LANG = {
       "running": "執行中",
       "done": "完成",
       "failed": "失敗",
-      "blocked": "等候上游",
+      "blocked": "前一步未完成",
       "truncated": "回覆被截斷",
       "paused": "已暫停，請檢查前一階段再繼續。",
-      "partial": "部分未完成。修正連線後可繼續。",
+      "partial": "部分步驟未完成。請查看各角色的說明後再繼續。",
       "stopped": "已停止，已送出的請求仍可能計費。"
     },
     "presets": [
@@ -567,7 +556,7 @@ const LANG = {
     "accountInfo": "版本清單以服務回傳的完整模型 ID 為準。別名可能由供應商更新。讀取不會自動替換已選 ID。金鑰只留在目前分頁。",
     "checkNow": "重新讀取",
     "notChecked": "尚未讀取",
-    "missing": "清單未見已選型號，請查證",
+    "missing": "清單裡沒有目前選用的模型，請再次確認",
     "added": "新增",
     "lost": "未再列出",
     "autoModels": "允許本次分頁每七天在使用時更新已授權的模型清單",
@@ -601,20 +590,20 @@ const LANG = {
     "teamTarget": "{n} 個角色 → 最終交付",
     "teamRoute": "每次請求都會執行整組角色，只回傳最後一位的文字。只接受一則 user 訊息，每輪最長 115 秒。使用前請確認只有一個最終角色，並關閉階段暫停。",
     "teamQuota": "共 {n} 個角色，每輪最多 {n} 次生成，這次最多 {rounds} 輪或 30 分鐘。中斷也會扣一輪。同時只處理一輪。",
-    "teamRelayWarn": "持有臨時金鑰的程式可執行整組代理人。每個角色會收到請求文字與指定上游結果，資料可能跨服務傳送並分別計費。團隊任務欄的文字不會帶入。",
+    "teamRelayWarn": "持有臨時金鑰的程式可執行整組代理人。每個角色會收到請求文字與你勾選的前一步成果，資料可能跨服務傳送並分別計費。團隊任務欄的文字不會帶入。",
     "teamRemaining": "剩下 {n} 輪，至 {time}（本機時間）。每個角色輸出上限 {max} tokens。",
     "teamTest": "這次測試會執行啟用時設定的所有角色，扣一輪額度。包含雲端的流程可能由多家分別計費。",
-    "publicPick": "從候選清單選型",
+    "publicPick": "從清單選擇模型",
     "publicTitle": "公開模型目錄",
     "source": "查看官方來源",
-    "publicChoose": "候選型號，尚未確認帳號存取權與介面支援。點選後可產生串接程式。",
+    "publicChoose": "候選模型，尚未確認帳號存取權與介面支援。點選後可產生串接程式。",
     "importTaskHint": "載入檔案將取代任務並清除舊結果。",
     "duplicateSlot": "複製連線",
     "copySlotHint": "將服務、模型與金鑰複製到同分頁的新連線 {id}。請選擇第二個模型版本，再指派給角色。",
     "copyAToB": "沿用 A 設定",
-    "copyToBHint": "將用 A 的服務、模型與金鑰取代 B。可在 B 再選不同型號。",
+    "copyToBHint": "將用 A 的服務、模型與金鑰取代 B。可在 B 再選不同模型。",
     "chooseForRole": "設定此連線",
-    "publicHint": "公開查新會更新 OpenAI、Anthropic 和 OpenRouter 候選 ID。Gemini、Groq、Mistral 僅列內建範例。可點選複製。請透過「讀取模型」查詢帳號權限，再用短問題驗證。"
+    "publicHint": "檢查公開清單會更新 OpenAI、Anthropic 和 OpenRouter 候選 ID。Gemini、Groq、Mistral 僅列內建範例。可點選複製。請透過「讀取模型」查詢帳號權限，再用短問題驗證。"
   },
   "en": {
     "workspace": "WORKSPACE",
@@ -666,8 +655,8 @@ const LANG = {
     "lab": "Models",
     "monitor": "Usage",
     "desk": "Desktop widget",
-    "shortNav": ["Models","Apps","Team","Art","Usage","API","Code","Specs","Help"],
-    "comfy": "ComfyUI",
+    "shortNav": ["Models","Apps","Team","Media","Usage","API","Code","Specs","Help"],
+    "comfy": "Images & video",
     "applications": "App access",
     "inviteApps": "Connect Codex or Antigravity, or use Claude Desktop manually. No API key needed.",
     "relay": "Local API",
@@ -683,7 +672,7 @@ const LANG = {
     "intro": {
       "lab": "Try one provider or send the same question to two models.",
       "applications": "Check the billing source before choosing a model. Each official app handles its own sign-in and limits.",
-      "comfy": "Turn model or team output into an image on this computer. Review an API workflow before sending it to ComfyUI.",
+      "comfy": "Make videos from photos and titles or connect local ComfyUI for image and video generation.",
       "monitor": "Track model calls, tokens and timing in this tab. Select an icon to customize it.",
       "relay": "Connect one model or a team to a client that accepts OpenAI Chat Completions.",
       "code": "Make your first text request with the standard library.",
@@ -814,7 +803,7 @@ const LANG = {
       "Team API",
       "Versions and updates",
       "Subscriptions & review",
-      "ComfyUI",
+      "Images & video",
       "Usage & widget"
     ],
     "lessonAsk": "Switching providers clears the key, model and previous response for A.",
@@ -902,7 +891,7 @@ const LANG = {
       [
         [
           "Choose one final role",
-          "Use up to 20 roles with local services or API keys. Connect every branch to a single final role and disable stage pauses. Select Use as API. Native apps require live review in the workbench."
+          "Use up to 20 text roles with local services or API keys. Connect every branch to a single final role and disable stage pauses. Select Use as API. Native apps and media nodes require live review in the workbench."
         ],
         [
           "Call from a client",
@@ -946,22 +935,10 @@ const LANG = {
         ]
       ],
       [
-        [
-          "Connect locally",
-          "Start a trusted local installation of ComfyUI. Enter its port and check the connection. No nodes or models are installed."
-        ],
-        [
-          "Work without model weights",
-          "Use Color palette for 1–8 #RRGGBB colors. Resize image creates up to four sizes. After approval it sends a re-encoded PNG to ComfyUI temporary storage. Files can remain on disk."
-        ],
-        [
-          "Use a team result",
-          "Open in ComfyUI fills the selected text node in an imported API workflow if available. Otherwise two or more colors open the palette. Other text fills the positive prompt. Review the form and choose when to queue."
-        ],
-        [
-          "Check and download",
-          "Text to image needs compatible local weights or a supported API workflow. Outputs default to temporary previews. Download a PNG when ready. Only pending jobs can be removed from the queue."
-        ]
+        ["Add a node to your team","In Agent team, choose Add ComfyUI node. Select the roles that supply its input or leave them unchecked to use the task. Edit, approve or decline the input before submission."],
+        ["Start with no model files","Start trusted local ComfyUI. Preview 1–8 colors or use Resize image for up to four sizes. Download a PNG, JPG or WebP. ComfyUI may retain approved uploads and history."],
+        ["Turn photos and text into a video","In Photo video, add photos or title cards, set captions and timing and add narration. Export MP4 or WebM without ComfyUI. In a team, title videos use ComfyUI to render backgrounds."],
+        ["Generate with a video model","In AI video, check the connection and choose compatible Wan 2.1, text encoder and VAE weights. Enter a prompt and review. This tab encodes the temporary frames. Download before refreshing."]
       ],
       [
         [
@@ -1056,6 +1033,7 @@ const LANG = {
     "addSlot": "Add connection",
     "tree": "Agent workflow",
     "addRole": "Add role",
+    "addComfy": "Add ComfyUI node",
     "openFlow": "Import flow",
     "saveFlow": "Export flow",
     "task": "Team task",

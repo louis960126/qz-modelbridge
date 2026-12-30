@@ -37,7 +37,7 @@ const Staffing=(()=>{
   function plan(count,mode,language,initial,slots){
     if(!Number.isInteger(count)||count<1||count>roles.length||!['keep','merge','independent','chain'].includes(mode))throw Error('invalid_flow');
     const zh=language==='zh',old=initial.map(r=>({...r,parents:[...r.parents]}));
-    const used=slots?.length?[...new Set(slots)]:['A'];
+    const used=[...new Set(slots||[])].filter(id=>id!=='IMG');if(!used.length)used.push('A');
     const final=zh?['整合交付','核對原始任務，整合所有指定成果。解決衝突、指出尚未確定之處，交付使用者可直接採用的完整結果。']:
       ['Final synthesis','Reconcile the assigned outputs against the task. Resolve conflicts, state uncertainties and deliver the complete usable result.'];
     const nodes=[];
@@ -101,7 +101,7 @@ const Staffing=(()=>{
     const sources=new Set(nodes.flatMap(r=>r.parents));
     let index=0;
     return nodes.map(r=>{
-      const include=group==='all'||(group==='first'?!r.parents.length:!sources.has(r.id));
+      const include=r.slot!=='IMG'&&(group==='all'||(group==='first'?!r.parents.length:!sources.has(r.id)));
       return {...r,parents:[...r.parents],slot:include?slots[index++%slots.length]:r.slot};
     });
   }

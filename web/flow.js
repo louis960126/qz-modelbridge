@@ -10,6 +10,52 @@ const Flow = (() => {
   }
   const bytes = s => new TextEncoder().encode(s).length;
   const looksPrivate=text=>/\b(?:sk-(?:ant-|proj-|or-)?[a-zA-Z0-9_-]{16,}|AIza[\w-]{30,}|gsk_[\w-]{20,}|qz-[a-f0-9]{64}|gh[pousr]_[a-zA-Z0-9_]{30,}|github_pat_[\w-]{32,})\b/.test(text);
+  // Media nodes are local tools. They never receive a provider config, a key
+  // or the JSON envelope sent to text models. Validation also runs on import.
+  function media(raw){
+    check(raw&&typeof raw==='object'&&!Array.isArray(raw));
+    const kinds={montage:['shape','format','seconds','fit','transition'],palette:[],cards:['shape','format','seconds'],classic:['width','height','model','steps','seed'],
+      wan:['width','height','length','steps','seed','unet','clip','vae','format'],workflow:['template','promptId']};
+    const {kind,port}=raw,integer=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
+    check(typeof kind==='string'&&Object.hasOwn(kinds,kind)&&(kind==='montage'||integer(port,1024,65535)));
+    const keys=['kind',...(kind==='montage'?[]:['port']),...kinds[kind]];
+    check(keys.every(k=>Object.hasOwn(raw,k))&&Object.keys(raw).every(k=>keys.includes(k)));
+    check(!looksPrivate(JSON.stringify(raw)));
+    if(kind==='cards'||kind==='montage'||kind==='wan')check(['mp4','webm'].includes(raw.format));
+    if(kind==='montage')check(['contain','cover'].includes(raw.fit)&&['fade','cut'].includes(raw.transition));
+    if(kind==='cards'||kind==='montage')check(['wide','portrait','square'].includes(raw.shape)&&integer(raw.seconds,1,10));
+    if(kind==='wan'||kind==='classic'||kind==='workflow'){
+      const recipes=typeof ImageFlow==='undefined'?require('./image-flow.js'):ImageFlow;
+      if(kind==='workflow'){
+        check(typeof raw.template==='string'&&bytes(raw.template)<=256*1024&&typeof raw.promptId==='string');
+        if(raw.template){
+          const parsed=recipes.normalize(raw.template);
+          check(parsed.prompts.some(p=>p.node===raw.promptId));
+          return {...raw,template:JSON.stringify(parsed.graph)};
+        }
+        check(raw.promptId==='');
+      }else{
+        const {width:w,height:h,steps,seed}=raw;
+        check(integer(seed,0,Number.MAX_SAFE_INTEGER)&&integer(steps,1,kind==='wan'?50:80));
+        if(kind==='classic')check([w,h].every(v=>integer(v,64,2048)&&v%8===0));
+        else check(recipes.videoSizes.some(([x,y])=>w===x&&h===y)&&recipes.lengths.includes(raw.length));
+        for(const k of kind==='wan'?['unet','clip','vae']:['model'])check(raw[k]===''||recipes.safeFile(raw[k]));
+      }
+    }
+    return {...raw};
+  }
+  function mediaInput(node,task,results,nodes=[]){
+    const montage=node.media.kind==='montage';
+    const ids=montage?node.parents.filter(id=>nodes.find(n=>n.id===id)?.slot!=='IMG'):node.parents;
+    const parts=ids.map(id=>{
+      const result=results.get(id);
+      check(result?.state==='done'&&typeof result.text==='string'&&result.text.trim());
+      return result.text.trim();
+    });
+    const value=parts.length?parts.join('\n'):montage?'':task.trim();
+    if(bytes(value)>65536)throw new Error('large');
+    return value;
+  }
   function validate(input) {
     check(Array.isArray(input) && input.length > 0 && input.length <= maxRoles);
     const seen = new Set();
@@ -17,10 +63,11 @@ const Flow = (() => {
       check(r && typeof r.id==='string' && /^n[1-9]\d{0,4}$/.test(r.id) && !seen.has(r.id));
       check(typeof r.name==='string' && r.name.trim() && r.name.length<=50 && !/[\x00-\x1f\x7f]/.test(r.name));
       check(typeof r.duty==='string' && r.duty.trim() && r.duty.length<=4000);
-      check(typeof r.slot==='string' && /^[A-H]$/.test(r.slot));
+      const tool=r.slot==='IMG';
+      check(tool||(typeof r.slot==='string'&&/^[A-H]$/.test(r.slot)&&!Object.hasOwn(r,'media')));
       check(Array.isArray(r.parents) && r.parents.every(id=>seen.has(id)) && new Set(r.parents).size===r.parents.length);
       seen.add(r.id);
-      return {id:r.id,name:r.name.trim(),duty:r.duty.trim(),slot:r.slot,parents:[...r.parents]};
+      return {id:r.id,name:r.name.trim(),duty:r.duty.trim(),slot:r.slot,parents:[...r.parents],...(tool?{media:media(r.media)}:{})};
     });
   }
   function layers(input) {
@@ -50,7 +97,7 @@ const Flow = (() => {
     if (bytes(content)+bytes(system)>65536) throw new Error('large');
     return [{role:'system',content:system},{role:'user',content}];
   }
-  async function execute({nodes,task,results,call,signal,pause=false,changed=()=>{},manual=()=>false,concurrency=defaultParallel}) {
+  async function execute({nodes,task,results,call,mediaCall,signal,pause=false,changed=()=>{},manual=()=>false,concurrency=defaultParallel}) {
     const steps=layers(nodes);
     const limit=parallel(concurrency);
     check(typeof task==='string' && task.trim());
@@ -66,16 +113,20 @@ const Flow = (() => {
       }
       // A desktop handoff can take minutes. Don't start its clock while a
       // native tool is waiting for a much shorter approval in the same stage.
-      const automatic=jobs.filter(n=>!manual(n));
+      const supervised=n=>n.slot==='IMG'||manual(n);
+      const automatic=jobs.filter(n=>!supervised(n));
       async function dispatch(n){
           set(n.id,{state:'running'});
           try {
-            const result=await call(n,messages(n,nodes,task,results),signal);
+            const result=n.slot==='IMG'
+              ?await mediaCall(n,mediaInput(n,task,results,nodes),signal)
+              :await call(n,messages(n,nodes,task,results),signal);
             check(result && typeof result.text==='string' && result.text.trim());
             const state=signal.aborted ? 'stopped' : result.reason==='length' ? 'truncated' : 'done';
             set(n.id,{...result,state});
           } catch(e) {
-            set(n.id,{state:signal.aborted?'stopped':'failed',error:e.code || e.message || 'internal'});
+            set(n.id,{state:signal.aborted?'stopped':'failed',error:e.code || e.message || 'internal',
+              ...(n.slot==='IMG'&&e.mediaJob?{mediaJob:e.mediaJob}:{})});
           }
       }
       // Workers immediately take the next independent role as capacity opens.
@@ -85,7 +136,7 @@ const Flow = (() => {
         while(!signal.aborted&&cursor<automatic.length)await dispatch(automatic[cursor++]);
       }
       await Promise.all(Array.from({length:Math.min(limit,automatic.length)},worker));
-      for(const node of jobs.filter(manual)){
+      for(const node of jobs.filter(supervised)){
         if(signal.aborted)return 'stopped';
         await dispatch(node);
       }
@@ -118,8 +169,11 @@ const Flow = (() => {
   }
   function save(nodes,slots,options) {
     const roles=validate(nodes);
-    const connections=exportSlots(roles.map(n=>n.slot),slots);
-    return printable({format:'qz-flow/1',connections,roles,settings:settings(options)},slots);
+    const connections=exportSlots(roles.map(n=>n.slot).filter(k=>k!=='IMG'),slots);
+    const format=roles.some(n=>n.slot==='IMG')?'qz-flow/2':'qz-flow/1';
+    const file=printable({format,connections,roles,settings:settings(options)},slots);
+    check(bytes(file)<=maxFile);
+    return file;
   }
   function importSlots(connections,catalog){
     check(Array.isArray(connections)&&connections.length>0&&connections.length<=8);
@@ -138,12 +192,14 @@ const Flow = (() => {
     }
     return slots;
   }
-  function load(text,catalog) {
+  function load(text,catalog,{interactive=false}={}) {
     check(typeof text==='string' && bytes(text)<=maxFile);
     const data=JSON.parse(text);
-    check(data && data.format==='qz-flow/1');
-    const nodes=validate(data.roles),slots=importSlots(data.connections,catalog);
-    check(nodes.every(n=>Object.hasOwn(slots,n.slot)) && Object.keys(slots).every(id=>nodes.some(n=>n.slot===id)));
+    const tools=data?.format==='qz-flow/2'&&interactive===true;
+    check(tools||data?.format==='qz-flow/1');
+    check(Array.isArray(data.roles)&&tools===data.roles.some(n=>n?.slot==='IMG'));
+    const nodes=validate(data.roles),slots=tools&&Array.isArray(data.connections)&&data.connections.length===0?{}:importSlots(data.connections,catalog);
+    check(nodes.every(n=>n.slot==='IMG'||Object.hasOwn(slots,n.slot)) && Object.keys(slots).every(id=>nodes.some(n=>n.slot===id)));
     return {nodes,slots,settings:settings(data.settings)};
   }
   function profileOptions(raw){
@@ -180,6 +236,6 @@ const Flow = (() => {
     if(looksPrivate(text)||Object.values(slots).some(s=>s.key?.trim()&&text.includes(s.key.trim())))throw new Error('private');
     return text;
   }
-  return {validate,layers,invalidate,execute,save,load,saveProfile,loadProfile,parallel,maxRoles,maxParallel,defaultParallel,relayLimit,maxFile,looksPrivate,completed,resultText};
+  return {validate,media,mediaInput,layers,invalidate,execute,save,load,saveProfile,loadProfile,parallel,maxRoles,maxParallel,defaultParallel,relayLimit,maxFile,looksPrivate,completed,resultText};
 })();
 if (typeof module!=='undefined') module.exports=Flow;

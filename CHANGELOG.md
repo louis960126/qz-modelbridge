@@ -2,6 +2,16 @@
 
 [English quick start](README.md) · [繁體中文快速上手](README.zh-TW.md)
 
+## 0.4.0 — ComfyUI nodes in agent teams and local video editing
+
+- Attach a ComfyUI node to an agent. Review the exact text, model files and settings before each submission. Send ordered image results to a local editing node and inspect the output in the team.
+- Export PNG, JPG and WebP. Edit captions, timings, transitions, narration and framing. Download MP4 or WebM in compatible browsers.
+- Generate card backgrounds with built-in ComfyUI nodes. A separate Wan 2.1 path requires compatible local models. Only frame handling and encoding were checked for that path, without weight inference.
+- Import [a Codex video brief](examples/codex-video.en.json), [cards without a text model](examples/comfy-cards.en.json) or [two images and a video editor](examples/comfy-montage.en.json). Keep interactive flows in the workbench. Existing text flows still open.
+- Updated Traditional Chinese controls, help and billing messages. [Images & video guide](docs/comfy.md)
+
+**繁中摘要**　ComfyUI 已加入代理人組織圖，可逐步確認文案、製作圖片並剪成影片。另可用自己的照片、文字與旁白，在本機輸出 MP4 或 WebM。圖片新增 JPG 和 WebP。調整台灣用語與雲端金鑰提示。[操作教學](docs/comfy.zh-TW.md)
+
 ## 0.3.0 — First public release
 
 - Licensed the project under MIT. Bundled the runtime notices and linked provider conditions in both languages.

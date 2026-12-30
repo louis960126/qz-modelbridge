@@ -63,7 +63,7 @@ one question to resolve, and one acceptance test with input and expected output.
 Keep each role's response under 120 words.
 ```
 
-1. Choose **Run team** and review the destinations before confirming. Each role receives the full task and the results of its selected parents. Text may cross providers. Remove sensitive details first.
+1. Choose **Run team** and review the destinations before confirming. Each text role receives the full task and the results of its selected parents. Text may cross providers. Remove sensitive details first.
 2. Check the sender, model, recipients and full text in each review. Required work should total **6 hours**, or **7.5 hours** with export. Risks should flag the unspecified duplicate rule. Two people with the same name might have different member IDs.
 3. Choose **Approve once** or **Approve pasted text** for each result you accept. After the first stage, choose **Continue unfinished work**. Check that Synthesis preserves the open question and its acceptance test keeps all records. Approve the final text to make **Save text** available.
 
@@ -76,6 +76,8 @@ In **Agent team**, choose **Agents** and **Team structure**, then select **Apply
 - **Sequential handoff** passes only the previous role’s result. Ask each role to carry forward essential facts. **Independent** lets you compare separate proposals without an automatic merge.
 
 **Max concurrent** applies to roles that can work in parallel. A sequential chain still runs one role at a time. Each stage completes automated roles before handling manual assignments individually. Each role has a 64 KiB input limit including instructions, task, direct parent results and formatting. Request shorter outputs or add a summary role if the input is too large.
+
+Use **Add ComfyUI node** to pass approved text to a local image or video job. Each node occupies one role. Check the selected inputs and actual destination at approval time. Download media directly from the completed node. [See the video examples](comfy.md).
 
 ### Split work across connections
 
@@ -96,6 +98,6 @@ Select final outputs or **All roles**, then choose **Save completed results**. T
 ## What approval covers
 
 - Each approval releases one text result. Codex has a text submission tool only. Antigravity and Copilot follow their native sandbox and local policies. ModelBridge declines extra tool requests. Native clients may retain history and diagnostics.
-- Native accounts require interactive approval here. Output length is a target. **Export flow** saves roles, instructions, connections and settings. It omits sign-in credentials, key fields, tasks and results. Inspect instructions before sharing. Native sessions cannot be turned into a **Local API**, starter kit or unattended workflow.
-- The team API accepts only local models and API-key connections. Turn off stage pauses and keep exactly one final role. Each temporary key allows up to 20 upstream calls, so a team can have at most 20 roles. A three-role team allows six full runs. App and manual roles stay in the workbench.
+- Native accounts require interactive approval here. Output length is a target. **Export flow** saves roles, instructions, connections and settings. It omits sign-in credentials, key fields, tasks and results. Inspect instructions, model filenames and prompts inside imported graphs before sharing. Native sessions cannot be turned into a **Local API**, starter kit or unattended workflow.
+- The team API accepts text-only teams using local models or API keys. Turn off stage pauses and keep exactly one final role. Each temporary key allows up to 20 upstream calls, so a team can have at most 20 roles. A three-role team allows six full runs. App and manual roles stay in the workbench.
 - Reconnect after 30 minutes of inactivity. **Disconnect tab** leaves the official account signed in. Follow your plan and organization policies and the [terms for the selected connection](../THIRD_PARTY.md).

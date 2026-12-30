@@ -1,7 +1,7 @@
 {
   "name": "qz-modelbridge",
-  "version": "0.3.0",
-  "description": "Run AI teams with per-result approvals, connect local models and cloud APIs, and render ComfyUI workflows.",
+  "version": "0.4.0",
+  "description": "Connect local models and cloud APIs, review agent handoffs, and turn ComfyUI images and scripts into video.",
   "license": "MIT",
   "private": true,
   "homepage": "https://chichigame.cc/app-modelbridge.html",

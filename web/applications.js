@@ -21,8 +21,8 @@ function createApplications(){
     app_failed:['原廠執行失敗。請檢查服務、登入及額度，未切換到其他服務。','The app failed. Check service, login and quota. No fallback was used.'],
     app_quota:['原廠額度或頻率受限。請稍後再試，沒有改用付費 API。','The official app reported a limit. Try later. No API fallback was used.'],
     app_tools:['這項工作要求額外工具權限，已拒絕。請改成只處理提供的文字。','Extra tool access was denied. Provide a text-only task.'],
-    app_denied:['你已拒絕本次交付，成果未傳給下游。','You declined this handoff. Nothing was forwarded.'],
-    app_expired:['核准時間已到，未傳給下游。請重新執行這個角色。','Review timed out. Nothing was forwarded. Rerun the role.'],
+    app_denied:['你已拒絕本次交付，成果未交給後續角色。','You declined this handoff. Nothing was forwarded.'],
+    app_expired:['核准時間已到，未交給後續角色。請重新執行這個角色。','Review timed out. Nothing was forwarded. Rerun the role.'],
     app_proxy:['原廠帳戶只能在此頁核准使用，無法轉成 API、範例程式或無人值守流程。','App sessions require manual approval here and cannot be exported as an API, starter kit or unattended workflow.']
   };
   function localize(){
@@ -64,7 +64,7 @@ function createApplications(){
       if(state[id]?.error==='app_billing')return say('計費來源不符，已阻擋','Billing mismatch, blocked');
       if(state[id]?.error==='app_unconfirmed')return say('訂閱狀態待確認','Plan unverified');
       if(id==='copilot')return say('預覽，訂閱待確認','Preview, plan unverified');
-      return say('訂閱版入口，尚未連線','Subscription access, disconnected');
+      return say('可用原廠訂閱，方案待確認','Subscription option · plan unverified');
     }
     const key=kind||connected(id)?.billing||providers[id]?.scope;
     return say(...(labels[key]||labels.unconfirmed));
@@ -329,7 +329,7 @@ function createApplications(){
     const destinations=n?team.filter(x=>x.parents.includes(n.id)):[];
     $('approvalSource').textContent=reviewLabel(item.kind)+' · '+billing(config.provider,config.billing);
     $('approvalHeading').textContent=(n?.name||who.slot)+' · '+metaName(config.provider)+' / '+modelLabel(config);
-    $('approvalRoute').textContent=destinations.length?say('核准後交給 ','Release to ')+destinations.map(x=>x.name+' ('+name(slots[x.slot].provider)+')').join('、'):
+    $('approvalRoute').textContent=destinations.length?say('核准後交給 ','Release to ')+destinations.map(x=>x.name+' ('+(x.slot==='IMG'?'ComfyUI':name(slots[x.slot].provider))+')').join('、'):
       say('核准後顯示在本頁，可自行下載。','Approved text appears in this tab for download.');
     $('approvalRoute').scrollTop=0;
     $('approvalText').textContent=item.text;$('approvalText').scrollTop=0;
@@ -416,8 +416,8 @@ function createApplications(){
   $('reject').onclick=()=>decide(false);$('accept').onclick=()=>decide(true);$('stopAll').onclick=stop;
   $('openApps').onclick=$('manageApps').onclick=()=>showPage('applications');
   function nativeNotice(n){
-    return say('將派出 '+n+' 份工作。每個角色收到任務及指定的上游文字。原廠程式使用各自的方案與限制，輸出長度為建議值。每份原廠成果須逐次核准。','Dispatch '+n+' jobs. Each receives the task and selected parent text. Native clients use their own plan and limits. Length is a target. Each app result needs approval.')+
-      (current==='agents'&&team.some(n=>slots[n.slot].provider===deskId)?' '+say('同一階段先完成自動角色，再逐份處理手動交接。','Within a stage, automated roles finish before manual handoffs begin.'):'');
+    return say('將派出 '+n+' 份工作。文字角色會收到任務和你勾選的前一步成果。原廠程式使用各自的方案與限制，輸出長度為建議值。每份原廠成果須逐次核准。','Dispatch '+n+' jobs. Each receives the task and selected parent text. Native clients use their own plan and limits. Length is a target. Each app result needs approval.')+
+      (current==='agents'&&team.some(n=>slots[n.slot]?.provider===deskId)?' '+say('同一階段先完成自動角色，再逐份處理手動交接。','Within a stage, automated roles finish before manual handoffs begin.'):'');
   }
   function steps(id){
     return [
@@ -437,7 +437,7 @@ function createApplications(){
   function teamNote(n){
     $('agentAppsInfo').textContent=n?say('原廠成果逐份核准。拒絕後，依賴這份成果的角色會暫停。','Approve each app result. Declining blocks its dependents.'):
       say('使用自己的訂閱方案，組合不同原廠的代理人。','Combine agents using your own app subscriptions.');
-    $('agentApps').hidden=offline;
+    $('agentApps').hidden=offline||team.every(r=>r.slot==='IMG');
     $('teamBridge').hidden=!!n;
     $('teamBridge').title=n?t.errors.app_proxy:'';
   }

@@ -1,0 +1,51 @@
+{
+  "format": "qz-flow/2",
+  "connections": [],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "主視覺配色",
+      "duty": "核准後製作並交付。",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "kind": "palette",
+        "port": 8188
+      }
+    },
+    {
+      "id": "n2",
+      "name": "替代配色",
+      "duty": "核准後製作並交付。",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "kind": "palette",
+        "port": 8188
+      }
+    },
+    {
+      "id": "n3",
+      "name": "圖片剪成影片",
+      "duty": "核准後製作並交付。",
+      "slot": "IMG",
+      "parents": [
+        "n1",
+        "n2"
+      ],
+      "media": {
+        "kind": "montage",
+        "shape": "wide",
+        "seconds": 3,
+        "format": "mp4",
+        "fit": "contain",
+        "transition": "fade"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}

@@ -6,10 +6,10 @@ function createMonitor(){
   const strings={
     zh:{
       disconnected:'需連線',guarded:'計費已鎖',authorized:'原廠已連線',
-      queued:'排隊中',uncertain:'待確認',imageJobs:'繪圖工作',imageHint:'ComfyUI 另計，不納入模型請求與 tokens。',
+      queued:'排隊中',uncertain:'待確認',imageJobs:'圖片與影片工作',imageHint:'ComfyUI 工作次數單獨統計，不計入文字模型的請求次數與 token 用量。',
       export:'匯出 CSV',clear:'清除紀錄',links:'連線與圖示',manage:'設定連線',mask:'隱藏名稱',compact:'精簡排列',
       scope:'狀態取自最近的操作，不會主動付費測速。更換模型或金鑰後重新計數，先前的請求仍列入本次總計。',
-      activity:'請求明細',traceNote:'保留最近 60 筆完成或中止的請求。每位代理人各計一次，讀取模型清單不計入。CSV 不含任務、回覆或金鑰。',
+      activity:'請求明細',traceNote:'保留最近 60 筆完成或中止的請求。每個文字角色各計一次，讀取模型清單不計入。CSV 不含任務、回覆或金鑰。',
       picture:'選擇圖片',pictureHint:'PNG、JPG、WebP，最多 2 MB。只在本次分頁使用。',restore:'恢復預設',apply:'套用圖示',
       remember:'內建圖示、顏色與小窗偏好存於此瀏覽器。自選圖片會在重新整理後消失。',
       defaultLook:'自訂圖示',looks:'選擇圖示',colors:'選擇顏色',invalidPic:'無法讀取圖片。請改用不超過 2 MB、每邊不超過 4096 像素的 PNG、JPG 或 WebP。',

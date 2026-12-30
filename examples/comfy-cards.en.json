@@ -1,0 +1,25 @@
+{
+  "format": "qz-flow/2",
+  "connections": [],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "ComfyUI · Title video",
+      "duty": "Render after approval.",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "port": 8188,
+        "kind": "cards",
+        "shape": "wide",
+        "seconds": 3,
+        "format": "mp4"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}
