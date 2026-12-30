@@ -2,6 +2,14 @@
 
 [English quick start](README.md) · [繁體中文快速上手](README.zh-TW.md)
 
+## 0.5.0 — Image to video
+
+- Pass a reviewed SDXL result to a local Wan 2.2 TI2V 5B node. Choose a separate text role for motion or use the task.
+- Preview the center crop and verify the source and temporary PNG before queuing. A standalone first frame can also come from a local PNG, JPEG or WebP.
+- Choose a local two-node or a five-role Codex example. Review negative prompts, image guidance and 24 fps output settings. Track native sampler steps where available.
+
+**繁中摘要**　把 SDXL 成圖交給 Wan 2.2 當首幀，核准前看構圖和動作提示。新增本機雙節點與 Codex 五角色範本、圖片引導強度和取樣進度。[圖片轉影片教學](docs/comfy.zh-TW.md)
+
 ## 0.4.0 — ComfyUI nodes in agent teams and local video editing
 
 - Attach a ComfyUI node to an agent. Review the exact text, model files and settings before each submission. Send ordered image results to a local editing node and inspect the output in the team.
