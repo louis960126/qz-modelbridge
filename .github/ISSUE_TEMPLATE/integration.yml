@@ -10,7 +10,7 @@ body:
     id: build
     attributes:
       label: App version and operating system
-      placeholder: v0.3.0 on Windows x64
+      placeholder: v0.4.0 on Windows x64
     validations:
       required: true
   - type: dropdown
@@ -24,6 +24,7 @@ body:
         - App access or approval
         - Usage or desktop widget
         - ComfyUI
+        - Images and video
         - Local API
         - Python or Node.js client
         - Version check
