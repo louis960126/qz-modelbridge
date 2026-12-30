@@ -1,0 +1,41 @@
+{
+  "format": "qz-flow/2",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "短片文案",
+      "duty": "請依任務寫三句簡短的繁體中文文案。只交付三行純文字，每行用 #RRGGBB 六位色碼開頭，空一格後接 8 到 16 個中文字的字幕。不要標題、解釋、編號或程式碼圍欄。",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "ComfyUI · 直式影片",
+      "duty": "核准後製作並交付。",
+      "slot": "IMG",
+      "parents": [
+        "n1"
+      ],
+      "media": {
+        "port": 8188,
+        "kind": "cards",
+        "shape": "portrait",
+        "seconds": 3,
+        "format": "mp4"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format": "qz-flow/2",
+  "connections": [],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "Main palette",
+      "duty": "Render after approval.",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "kind": "palette",
+        "port": 8188
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Alternative palette",
+      "duty": "Render after approval.",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "kind": "palette",
+        "port": 8188
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Image sequence",
+      "duty": "Render after approval.",
+      "slot": "IMG",
+      "parents": [
+        "n1",
+        "n2"
+      ],
+      "media": {
+        "kind": "montage",
+        "shape": "wide",
+        "seconds": 3,
+        "format": "mp4",
+        "fit": "contain",
+        "transition": "fade"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}
