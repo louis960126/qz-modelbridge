@@ -1,0 +1,24 @@
+name: Provider or API update
+description: Suggest a new API version or flag a provider change
+title: "[Provider] "
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Provider, API or official client and affected version
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Public provider documentation
+      description: Share only the official public link. Remove any account-specific parameters.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed and what should work?
+      description: Include public field names, endpoint paths and expected behavior. Do not attach private requests or keys.
+    validations:
+      required: true

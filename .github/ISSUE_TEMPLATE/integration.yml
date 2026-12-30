@@ -1,0 +1,59 @@
+name: Connection or workflow issue
+description: Reproduce a problem with a model, client export or team
+title: "[Integration] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a minimal public example only. Remove keys, headers, private URLs, file paths, inputs and account data. A model ID may be private. Redact it when needed.
+  - type: input
+    id: build
+    attributes:
+      label: App version and operating system
+      placeholder: v0.3.0 on Windows x64
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the problem happen?
+      options:
+        - Model list or text generation
+        - Comparing models
+        - Agent team
+        - App access or approval
+        - Usage or desktop widget
+        - ComfyUI
+        - Local API
+        - Python or Node.js client
+        - Version check
+        - Command line
+        - Startup or other
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: Provider and API selection
+      description: Include the API or installed client version and billing label. Omit sign-in data and paths.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps using public text
+      placeholder: Describe the smallest steps. Leave out flows, login links, account information, images and terminal history.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: Include a status code or a short, redacted error when possible.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed credentials and private data.
+          required: true
