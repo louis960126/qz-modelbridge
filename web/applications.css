@@ -1,0 +1,122 @@
+.app-invite,.app-head,.app-policy,.app-actions,.app-controls,.app-tags,.approved-actions{flex-wrap:wrap}
+.app-invite{margin:0 0 15px;padding:7px 17px;border:1px solid #d6e2fb;border-radius:12px;background:#edf3ff;color:#29487f;gap:7px;font-size:13px}
+.app-invite>div,.app-head-copy{flex:1 1 280px}
+.app-invite svg,.app-policy svg{color:var(--blue)}
+.app-invite .text{padding-inline:0}
+.app-head{padding:19px 22px}
+.app-head-copy p{margin-top:5px}
+.app-policy{gap:9px;padding:13px 6px 17px;align-items:flex-start}
+.app-policy p{flex:1;font-size:13px;color:#475a78}
+.app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(min-width:751px) and (max-width:1150px){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-grid>.app-entry:last-child{grid-column:1/-1}}
+.app-entry{padding:21px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.app-entry h2{letter-spacing:-.025em;font-size:18px}
+.app-logo{display:grid;place-items:center;width:38px;flex:0 0 38px;height:38px;background:#e7f6ef;color:#107b62;border-radius:12px}
+.app-logo svg{width:22px;height:22px;stroke-width:1.85}
+.app-logo.app-antigravity{background:#e8f1ff;color:#285edc}
+.app-logo.app-copilot{background:#f0eafe;color:#6943bd}
+.badge.application,.badge.subscription{color:#593ba7;background:#f0ecff}
+.badge.free{color:#097050;background:#e4f8ef}
+.app-tags{gap:9px;font-size:13px}
+.app-entry p,.app-state,.app-policy,.desktop-note{line-height:1.55}
+.app-state{font-size:13px;font-weight:550;color:#354665}
+.app-state.bad{color:#ac3039}
+.app-state:focus-visible{outline:2px solid #9eb7f9;outline-offset:3px;border-radius:4px}
+.desktop-note{padding:8px 10px;background:#fff5e8;color:#844609;border-radius:8px}
+.app-actions{margin-top:auto;gap:10px;font-size:13px}
+.app-actions a{margin-left:auto;font-weight:600}
+.app-models{align-items:flex-end;gap:9px}
+.app-models .field:first-child{flex:1}
+.app-models .field:nth-child(2){width:65px}
+.app-models .primary{min-height:41px;padding-inline:12px;flex-shrink:0}
+.app-quota{background:var(--wash);padding:10px 12px;border-radius:9px;color:#4a5f80;display:grid;gap:6px;font-size:14px}
+.app-quota progress{width:100%;height:7px;accent-color:#3861d7}
+.app-quota .row{font-size:14px;flex-wrap:wrap;gap:5px}
+.app-detail{margin-top:16px}
+.app-manual{margin-top:16px}
+.app-manual .badge.manual,.badge.manual{background:#fff1d7;color:#794803}
+.manual-target select{width:65px}
+.manual-target a{font-size:13px}
+#manualInput{display:grid;gap:7px}
+#manualInput .row{flex-wrap:wrap;gap:7px}
+#manualWarning{color:#824715;font-size:13px}
+#approval:has(#manualInput:not([hidden])) #approvalText{max-height:24dvh}
+#manualReply{min-height:80px;max-height:24dvh;line-height:1.45}
+.app-tags .row{flex-wrap:wrap}
+.app-detail p{font-size:14px;margin-top:12px}
+.app-models .field>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uncertain{background:#fff5df;color:#744400;padding:11px;border-radius:11px;align-items:flex-start}
+.usage-origin{display:block;color:#516187;font-size:12px;overflow-wrap:anywhere}
+.approved-actions{gap:8px;margin-top:7px}
+#approval{width:min(665px,94vw);padding:23px}
+#approval[open]{display:flex;flex-direction:column;max-height:min(92dvh,825px);gap:13px}
+#approval h2,#approval p,#approval pre{overflow-wrap:anywhere}
+#approval p{margin:0}
+#approvalHeading{font-size:18px;display:block}
+#approvalRoute{font-size:14px;max-height:13dvh;overflow:auto;flex-shrink:0;scrollbar-gutter:stable}
+#approvalText:focus-visible,#approvalRoute:focus-visible{outline:2px solid #3655ce;outline-offset:2px}
+#approval>*:not(#approvalText){flex-shrink:0}
+#approvalText{padding:16px;white-space:pre-wrap;overflow:auto;min-height:78px;max-height:48dvh;line-height:1.65;background:#f5f7fb;border-radius:10px;border:1px solid #e2e7f2;unicode-bidi:plaintext}
+#approval .approval-buttons{justify-content:flex-start;gap:9px;flex-wrap:wrap}
+#approval #accept{margin-left:auto}
+#approval .row.spread{flex-wrap:wrap}
+.widget-tile.is-waitingApproval,.state-badge.is-waitingApproval{--status-ink:#965407;--status-bg:#fff1cf}
+.native-connection .field.provider{flex-basis:265px}
+.native-connection .field.model{flex-basis:210px}
+.connect-row .field.provider{min-width:min(225px,100%)}
+@media(max-width:1080px){
+  aside nav{grid-template-columns:repeat(8,minmax(0,1fr))}
+  aside nav button{font-size:12px}
+}
+@media(max-width:1020px){
+  .app-grid{grid-template-columns:1fr}
+  .app-entry,.app-head{padding:17px}
+}
+@media(max-width:700px){
+  aside nav{grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;padding-inline:5px}
+  aside nav button{font-size:11px}
+  .app-controls{gap:7px}
+  .app-invite{padding:9px 12px;gap:2px}
+  .app-invite .text{margin-left:auto}
+  .connect-row .field.provider,.native-connection .connect-row .field.model{grid-column:1/-1;min-width:0}
+  .connect-row .field.provider select{margin-top:18px}
+  .connection .connect-row button.edit-icon.letter{position:absolute;top:10px;right:14px;width:32px;height:32px;min-height:32px}
+  .native-connection .connect-row .secondary{grid-column:1/-1}
+  .app-models{display:grid;grid-template-columns:minmax(0,1fr) 65px}
+  .app-models .primary{grid-column:1/-1}
+  .app-actions{gap:7px}
+  .app-entry h2{font-size:16px}
+  .app-entry .row.spread{flex-wrap:wrap;gap:8px}
+  #approval{padding:16px}
+  #approval[open]{gap:9px}
+  #approval .approval-buttons{gap:6px}
+  #approval .approval-buttons button{padding-inline:8px}
+}
+@media(max-width:400px){
+  aside nav button{font-size:10px}
+  html[lang=en] aside nav button{font-size:9px}
+  .app-controls,.app-actions{width:100%}
+  .app-controls button{padding-inline:10px;white-space:normal}
+}
+@media(max-width:345px){
+  html[lang=en] aside nav button{font-size:8px}
+  #approval #accept{margin-left:0}
+}
+
+.api-guard,.guard-settings{background:#ecf8f5;color:#17574c;border:1px solid #c0e5dc;border-radius:12px}
+.api-guard{margin:0 0 14px;padding:7px 17px;font-size:14px;flex-wrap:wrap;gap:5px}
+.api-guard>span{flex:1 1 220px;min-width:0}
+.api-guard>.text{margin-left:auto;color:inherit}
+.guard-settings{margin-block:14px;padding:12px 15px}
+.guard-settings:not(.enabled){background:#f6f8fc;color:#3a4f74;border-color:#dce3ee}
+.guard-settings .row{flex-wrap:wrap}
+.guard-settings strong{font-size:14px;flex:1 1 160px}
+.guard-settings .caption{margin:9px 0 0}
+.guard-settings button,.app-policy button{font-size:13px;white-space:normal;min-height:36px;flex-shrink:0}
+.app-policy .text{padding-inline:5px}
+@media(max-width:650px){
+  .app-policy p{flex-basis:80%}
+  .app-policy .text{margin-left:auto}
+  .guard-settings button{width:100%}
+  .api-guard{padding:8px 13px}
+}

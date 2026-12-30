@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="qz-tab" content="__TAB_ID__">
+<title>QZ ModelBridge</title>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/monitor.css">
+<link rel="stylesheet" href="/applications.css">
+<link rel="stylesheet" href="/comfy.css">
+<script src="/language.js" defer></script>
+<script src="/flow.js" defer></script>
+<script src="/staffing.js" defer></script>
+<script src="/updates.js" defer></script>
+<script src="/monitor.js" defer></script>
+<script src="/applications.js" defer></script>
+<script src="/image-flow.js" defer></script>
+<script src="/comfy.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><img src="/mark.svg" width="37" height="37" alt=""><div>ModelBridge<small>QZ · v0.3.0</small></div></div>
+  <div class="nav-label" data-t="workspace"></div>
+  <nav>
+    <button data-page="lab" aria-current="page"><i data-icon="lab"></i><span data-t="lab"></span></button>
+    <button data-page="applications"><i data-icon="key"></i><span data-t="applications"></span></button>
+    <button data-page="agents"><i data-icon="tree"></i><span data-t="agents"></span></button>
+    <button data-page="comfy"><i data-icon="image"></i><span data-t="comfy"></span><b class="signal" id="imgDot" hidden></b></button>
+    <button data-page="monitor"><i data-icon="pulse"></i><span data-t="monitor"></span><b id="pulseDot" class="signal" hidden></b></button>
+    <button data-page="relay"><i data-icon="route"></i><span data-t="relay"></span><b class="signal" id="relayDot" hidden></b></button>
+    <button data-page="code"><i data-icon="code"></i><span data-t="code"></span></button>
+    <button data-page="versions"><i data-icon="refresh"></i><span data-t="versions"></span></button>
+    <button data-page="help"><i data-icon="book"></i><span data-t="help"></span></button>
+  </nav>
+  <div class="side-bottom">
+    <div class="side-box">
+      <div class="side-title"><b class="signal"></b><span data-t="host"></span></div>
+      <p data-t="hostInfo"></p>
+    </div>
+    <button id="exit" class="side-exit"><i data-icon="exit"></i><span data-t="exit"></span></button>
+  </div>
+</aside>
+<main>
+  <header>
+    <div class="row top-title"><span class="qz">QZ</span><span data-t="tagline"></span></div>
+    <div class="row">
+      <button id="deskTop" class="text"><i data-icon="panel"></i><span data-t="desk"></span></button>
+      <button id="profiles" class="text"><i data-icon="box"></i><span data-t="profiles"></span></button>
+      <button id="tour" class="text"><i data-icon="book"></i><span data-t="tour"></span></button>
+      <button id="lang" class="secondary"><i data-icon="globe"></i><span data-t="language"></span></button>
+      <button class="mobile-exit secondary" id="mobileExit"><i data-icon="exit"></i></button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="titlebar">
+      <div><h1 id="heading"></h1><p id="subtitle"></p></div>
+      <div id="comparison" class="row">
+        <button class="secondary" id="detect"><i data-icon="scan"></i><span data-t="detect"></span></button>
+        <label class="switch-line"><span data-t="compare"></span><input id="compare" role="switch" type="checkbox"><b></b></label>
+      </div>
+    </div>
+    <div id="guardBanner" class="api-guard row spread" hidden>
+      <span class="row"><i data-icon="lock"></i><span data-t="guardOn"></span></span>
+      <button id="guardManage" class="text" data-t="profiles"></button>
+    </div>
+    <section id="lab">
+      <div id="appsLink" class="app-invite row spread">
+        <div class="row"><i data-icon="key"></i><span data-t="inviteApps"></span></div>
+        <button id="openApps" class="text"><span data-t="applications"></span><i data-icon="arrow"></i></button>
+      </div>
+      <div id="detected" class="card area" role="status" hidden></div>
+      <div id="connections"></div>
+      <div id="workGrid" class="grid">
+        <div class="card compose">
+          <div class="row spread card-head">
+            <h2><i data-icon="pencil"></i><span data-t="question"></span></h2>
+            <button class="text" id="import"><i data-icon="paperclip"></i><span data-t="import"></span></button>
+            <input id="file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+          </div>
+          <div class="area">
+            <div id="systemBlock">
+              <label for="system" data-t="system"></label>
+              <textarea id="system" rows="1" autocomplete="off" spellcheck="false"></textarea>
+            </div>
+            <div class="row spread label-row">
+              <label for="prompt" data-t="prompt"></label>
+              <button id="clear" class="text" data-t="clear"></button>
+            </div>
+            <textarea id="prompt" rows="4" autocomplete="off" spellcheck="false"></textarea>
+            <p class="caption" id="docHint"></p>
+            <details id="settings"><summary><i data-icon="tune"></i><span data-t="options"></span></summary>
+              <div class="row options">
+                <label for="tokens" data-t="max"></label><input type="number" min="16" max="4096" id="tokens" value="512">
+                <label class="check"><input id="stream" type="checkbox"><span data-t="stream"></span></label>
+              </div><p data-t="limitHint" class="caption"></p>
+            </details>
+          </div>
+          <div class="runbar row spread"><span id="dest" class="caption"></span>
+            <button class="primary" id="send"><span data-t="send"></span><i data-icon="arrow"></i></button>
+          </div>
+        </div>
+        <div class="outputs">
+          <div id="answers"></div>
+          <div id="pathCard" class="next-card">
+            <div class="row"><div class="iconbox"><i data-icon="route"></i></div><h2 data-t="next"></h2></div>
+            <p id="nextHint"></p>
+            <button id="nextStep" class="text"><span></span><i data-icon="arrow"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="applications" hidden>
+      <div id="appHub"></div>
+    </section>
+    <section id="agents" hidden>
+      <div class="app-invite row spread" id="agentApps">
+        <div class="row"><i data-icon="lock"></i><span id="agentAppsInfo"></span></div>
+        <button class="text" id="manageApps"><span data-t="applications"></span><i data-icon="arrow"></i></button>
+      </div>
+      <details id="teamConnections" class="card">
+        <summary><i data-icon="box"></i><span data-t="teamSlots"></span><span class="caption" id="slotSummary"></span></summary>
+        <p class="caption" data-t="slotHint"></p>
+        <div id="slotCards"></div>
+        <button id="addSlot" class="secondary"><i data-icon="plus"></i><span data-t="addSlot"></span></button>
+      </details>
+      <div class="card team-card">
+        <div class="card-head row team-toolbar">
+          <h2><i data-icon="tree"></i><span data-t="tree"></span></h2>
+          <select id="templates"></select>
+          <button id="addRole" class="secondary"><i data-icon="plus"></i><span data-t="addRole"></span></button>
+          <button id="importFlow" class="text" data-t="openFlow"></button>
+          <input id="flowFile" type="file" accept=".json,application/json" hidden>
+          <button id="saveFlow" class="text" data-t="saveFlow"></button>
+          <button id="teamBridge" class="text"><i data-icon="route"></i><span data-t="teamBridge"></span></button>
+        </div>
+        <div class="capacity">
+          <div class="staff-row">
+            <label class="field"><span data-t="teamSize"></span><select id="roleCount"></select></label>
+            <label class="field"><span data-t="teamShape"></span><select id="teamShape"></select></label>
+            <button id="resizeTeam" class="secondary"><i data-icon="tree"></i><span data-t="applySize"></span></button>
+            <label class="field"><span data-t="concurrency"></span><select id="concurrency"></select></label>
+            <label class="field"><span data-t="jumpRole"></span><select id="jumpRole"></select></label>
+          </div>
+          <div class="row spread capacity-footer">
+            <p class="caption" id="capacityNote"></p>
+            <button class="text" id="distribute"><i data-icon="route"></i><span data-t="distribute"></span></button>
+          </div>
+          <div class="team-progress" id="teamProgress" hidden>
+            <progress id="teamCompletion" max="1" value="0"></progress>
+            <span class="caption" role="status" id="teamProgressText"></span>
+          </div>
+        </div>
+        <div id="org"></div>
+        <div class="role-edit area" id="editor"></div>
+      </div>
+      <div class="card area team-action">
+        <div class="row spread">
+          <label for="task" data-t="task"></label>
+          <button class="text" id="importTask"><i data-icon="paperclip"></i><span data-t="import"></span></button>
+          <input id="taskFile" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+        </div>
+        <textarea rows="3" id="task" autocomplete="off" spellcheck="false"></textarea>
+        <div id="teamBudget" class="row" aria-live="polite"></div>
+        <div class="row spread">
+          <label class="check"><input id="pause" type="checkbox"><span data-t="pause"></span></label>
+          <label class="row" for="agentMax"><span data-t="max"></span><input type="number" id="agentMax" min="16" max="4096" value="1024"></label>
+          <span id="teamUsage" class="caption"></span>
+          <button class="secondary" id="resetTeam" data-t="clearTeam"></button>
+          <button class="primary" id="runTeam"></button>
+        </div>
+        <p id="teamStatus" role="status"></p>
+      </div>
+      <div id="resultTools" class="row spread card" hidden>
+        <label class="field"><span data-t="filterResults"></span><select id="resultView"></select></label>
+        <label class="field"><span data-t="goResult"></span><select id="resultIndex"></select></label>
+        <span class="caption" id="visibleResults" role="status"></span>
+        <button class="secondary" id="saveResults"><i data-icon="download"></i><span data-t="saveResults"></span></button>
+      </div>
+      <div id="teamResults"></div>
+    </section>
+    <section id="comfy" hidden>
+      <div id="comfyHead"></div>
+      <div class="draw-layout">
+        <div class="card draw-panel" id="drawPanel"></div>
+        <div class="draw-queue">
+          <div id="drawOutput" class="card draw-out"></div>
+          <div id="drawJobs" class="card draw-jobs"></div>
+        </div>
+      </div>
+      <div id="drawNotes"></div>
+    </section>
+    <section id="versions" hidden>
+      <div class="card area version-head">
+        <div class="row spread"><h2><i data-icon="refresh"></i><span data-t="updateTitle"></span></h2>
+          <button id="refreshSpecs" class="primary"><i data-icon="refresh"></i><span data-t="refreshSpecs"></span></button>
+        </div>
+        <p data-t="updateInfo"></p>
+        <p class="caption" id="publicPolicy"></p>
+        <label class="check"><input type="checkbox" id="weekly"><span data-t="weekly"></span></label>
+        <p id="updated" class="caption" role="status"></p>
+      </div>
+      <div id="protocols"></div>
+      <div class="card area" id="publicDirectory"></div>
+      <div class="card area" id="accountModels"></div>
+    </section>
+    <section id="relay" hidden>
+      <div class="card bridge-card">
+        <div class="card-head row spread"><h2><i data-icon="route"></i><span data-t="bridgeTitle"></span></h2>
+          <span id="relayState" class="badge gray"></span>
+        </div>
+        <div class="area">
+          <div class="flow">
+            <div><i data-icon="terminal"></i><strong data-t="client"></strong></div>
+            <i data-icon="arrow"></i>
+            <div class="middle"><i data-icon="route"></i><strong id="routeAlias">qz-bridge</strong></div>
+            <i data-icon="arrow"></i>
+            <div><i data-icon="box"></i><strong id="target"></strong></div>
+          </div>
+          <p id="bridgeDescription"></p>
+          <div class="row bridge-actions">
+            <label for="bridgeFrom" data-t="from"></label><select id="bridgeFrom"></select>
+            <button id="enable" class="primary"><i data-icon="play"></i><span data-t="enable"></span></button>
+            <button id="disable" class="danger" hidden><i data-icon="stop"></i><span data-t="disable"></span></button>
+          </div>
+          <p class="caption" data-t="cap"></p>
+        </div>
+      </div>
+      <div class="grid" id="liveRelay" hidden>
+        <div class="card">
+          <div class="card-head row spread"><h2><i data-icon="key"></i><span data-t="params"></span></h2></div>
+          <div class="area">
+            <div class="value-box"><label for="base">Base URL</label><div class="row"><input id="base" readonly><button class="secondary" data-copy="base"><i data-icon="copy"></i></button></div></div>
+            <div class="value-box"><label for="alias" data-t="model"></label><div class="row"><input id="alias" readonly><button class="secondary" data-copy="alias"><i data-icon="copy"></i></button></div></div>
+            <div class="value-box"><label for="secret" data-t="temp"></label><div class="row"><input type="password" id="secret" autocomplete="off" readonly><button class="secondary" id="reveal"><i data-icon="eye"></i></button><button class="secondary" data-copy="secret"><i data-icon="copy"></i></button></div></div>
+            <div class="row spread quota-line">
+              <p class="caption" id="remaining"></p>
+              <button class="text" id="reloadStatus"><i data-icon="refresh"></i><span data-t="reloadStatus"></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head row spread"><h2><i data-icon="terminal"></i><span data-t="testTitle"></span></h2></div>
+          <div class="area">
+            <label for="testPrompt" data-t="prompt"></label>
+            <textarea id="testPrompt" rows="3" autocomplete="off"></textarea>
+            <button id="testAPI" class="secondary"><i data-icon="play"></i><span data-t="testAPI"></span></button>
+            <pre id="testResponse" class="test-response" role="status"></pre>
+            <button id="bridgeCode" class="text"><span data-t="makeCode"></span><i data-icon="arrow"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="info" id="apiHint"><i data-icon="info"></i><p data-t="apiHint"></p></div>
+    </section>
+    <section id="code" hidden>
+      <div class="card row choose-kit">
+        <label for="kitFrom" data-t="kitFrom"></label>
+        <select id="kitFrom"></select>
+        <button id="downloadZip" class="primary"><i data-icon="download"></i><span data-t="zip"></span></button>
+      </div>
+      <div id="noKit" class="card area" hidden><h2 data-t="noKit"></h2><p id="whyKit"></p><button id="fixKit" class="primary"></button></div>
+      <div class="code-grid" id="kitPanel" hidden>
+        <div class="code-card">
+          <div class="row code-top">
+            <button data-file="ask.py" aria-pressed="true">Python</button><button data-file="ask.mjs" aria-pressed="false">Node.js</button>
+            <button id="copyCode"><i data-icon="copy"></i><span data-t="copy"></span></button>
+            <button id="saveCode"><i data-icon="download"></i><span data-t="save"></span></button>
+          </div>
+          <pre id="snippet" tabindex="0"></pre>
+        </div>
+        <div class="card setup">
+          <div class="card-head row"><h2><i data-icon="terminal"></i><span data-t="setup"></span></h2></div>
+          <div class="area" id="runGuide"></div>
+        </div>
+      </div>
+      <div class="info"><i data-icon="lock"></i><p data-t="kitHint"></p></div>
+    </section>
+    <section id="monitor" hidden>
+      <div id="monitorBar">
+        <div class="row session-note"><span id="meterStatus" role="status"></span><span id="meterSince"></span></div>
+        <div class="row">
+          <button class="danger" id="monitorStop" hidden></button>
+          <button class="text" id="meterDownload"><i data-icon="download"></i><span data-m="export"></span></button>
+          <button class="secondary" id="meterReset" data-m="clear"></button>
+        </div>
+      </div>
+      <div id="usageTotals"></div>
+      <div class="monitor-layout">
+        <div class="card connections-state">
+          <div class="card-head row spread"><h2><i data-icon="pulse"></i><span data-m="links"></span></h2>
+            <button class="text" id="viewConnections" data-m="manage"></button>
+          </div>
+          <div id="monitorLinks"></div>
+          <p class="caption" id="scopeNote" data-m="scope"></p>
+        </div>
+        <div class="card desk-panel">
+          <div class="card-head row spread"><h2><i data-icon="panel"></i><span data-t="desk"></span></h2>
+            <button class="text" id="widgetOpen"></button></div>
+          <div id="deskPreview" class="monitor-widget"></div>
+          <div class="desk-options">
+            <label class="check"><input type="checkbox" id="maskDesk"><span data-m="mask"></span></label>
+            <label class="check"><input type="checkbox" id="compactDesk"><span data-m="compact"></span></label>
+          </div>
+          <p class="caption" id="deskTip"></p>
+        </div>
+      </div>
+      <div class="card trace-card">
+        <div class="card-head row spread">
+          <h2><i data-icon="trace"></i><span data-m="activity"></span></h2>
+          <div class="row event-search"><select id="traceSlot"></select><select id="traceKind"></select></div>
+        </div>
+        <div id="eventList"></div>
+        <p class="caption" id="traceNote" data-m="traceNote"></p>
+      </div>
+    </section>
+    <section id="help" hidden>
+      <div class="row guides" id="guideTabs"></div>
+      <div class="card area guide" id="lesson"></div>
+    </section>
+    <footer><span>QZ ModelBridge 0.3.0</span><span data-t="foot"></span></footer>
+  </div>
+</main>
+<dialog id="allocation" aria-labelledby="allocateTitle">
+  <h2 id="allocateTitle" data-t="distribute"></h2>
+  <p data-t="distributeHint" class="caption"></p>
+  <label class="field"><span data-t="allocateGroup"></span><select id="allocationGroup"></select></label>
+  <div id="allocationSlots"></div>
+  <p class="caption" id="allocationState" role="status"></p>
+  <div class="row spread">
+    <button class="secondary" id="allocationClose" data-t="cancel"></button>
+    <button class="primary" id="allocationApply" data-t="reviewChanges"></button>
+  </div>
+</dialog>
+<dialog id="lookDialog" aria-labelledby="lookHeading">
+  <div class="row spread"><h2 id="lookHeading"></h2><button id="lookCancel" class="secondary" data-t="cancel"></button></div>
+  <div id="lookSample" class="row"></div>
+  <div id="symbols" class="look-grid" role="group"></div>
+  <div class="row photo-actions">
+    <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="symbolFile">
+    <button id="choosePhoto" class="secondary"><i data-icon="plus"></i><span data-m="picture"></span></button>
+    <span class="caption" data-m="pictureHint"></span>
+  </div>
+  <div class="look-grid" id="swatches" role="group"></div>
+  <p class="caption" data-m="remember"></p>
+  <p id="lookMessage" role="status"></p>
+  <div class="row spread"><button class="text" id="lookDefault" data-m="restore"></button><button class="primary" id="lookApply" data-m="apply"></button></div>
+</dialog>
+<dialog id="profileModal">
+  <div class="row spread"><h2 data-t="profiles"></h2><button id="closeProfile" class="secondary" data-t="cancel"></button></div>
+  <div id="guardSettings" class="guard-settings">
+    <div class="row spread">
+      <strong id="guardStatus"></strong>
+      <button id="guardToggle" class="secondary"></button>
+    </div>
+    <p class="caption" data-t="guardLimit"></p>
+  </div>
+  <p data-t="profileHelp"></p>
+  <div id="profileList"></div>
+  <div class="row profileActions">
+    <button id="loadProfile" class="secondary" data-t="loadProfile"></button>
+    <button id="saveProfile" class="primary"><i data-icon="download"></i><span data-t="saveProfile"></span></button>
+    <input id="profileFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</dialog>
+<dialog id="picker">
+  <div class="row spread"><h2 id="listTitle"></h2><button id="closePicker" class="secondary" data-t="cancel"></button></div>
+  <p id="listNote"></p>
+  <input type="search" id="filter" autocomplete="off" spellcheck="false">
+  <div id="choices"></div>
+</dialog>
+<dialog id="approval" aria-labelledby="approvalHeading" aria-describedby="approvalNotice">
+  <div class="row spread"><span id="approvalSource" class="badge application"></span><span id="approvalClock" class="caption"></span></div>
+  <button id="nextApproval" class="secondary" hidden></button>
+  <h2 id="approvalHeading"></h2>
+  <p id="approvalRoute" tabindex="0"></p>
+  <pre id="approvalText" tabindex="0" dir="auto"></pre>
+  <div id="manualInput" hidden>
+    <div class="row spread"><label for="manualReply" id="manualLabel"></label><button id="manualCopy" class="secondary"></button></div>
+    <textarea id="manualReply" rows="4" autocomplete="off" spellcheck="false" maxlength="65536"></textarea>
+    <p id="manualWarning" role="status" class="warning-message"></p>
+  </div>
+  <p id="approvalNotice" class="caption"></p>
+  <div class="row approval-buttons">
+    <button class="secondary" id="reject"></button>
+    <button class="text red" id="stopAll"></button>
+    <button class="primary" id="accept"></button>
+  </div>
+</dialog>
+<dialog id="confirm">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmDetail"></p>
+  <div class="row"><button class="secondary" id="cancel" data-t="cancel"></button><button class="primary" id="proceed" data-t="proceed"></button></div>
+</dialog>
+<div role="status" class="toast" id="toast"></div>
+<noscript>請開啟 JavaScript。This local application requires JavaScript.</noscript>
+</body>
+</html>

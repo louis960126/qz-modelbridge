@@ -1,0 +1,101 @@
+.draw-head{gap:12px;flex-wrap:wrap;padding:15px 20px;margin-bottom:18px}
+.draw-address{gap:10px;flex-wrap:wrap;font-size:14px}
+.draw-address svg{color:#39715f}
+#imagePort{width:88px;min-height:38px;padding:7px 10px;font:14px var(--mono)}
+.draw-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.draw-queue{display:grid;gap:16px}
+.draw-panel,.draw-out,.draw-jobs{padding:20px}
+.draw-tabs{display:flex;gap:4px;background:#edf1f9;border-radius:11px;padding:4px}
+.draw-tabs .secondary{background:transparent;white-space:normal;flex:1;color:#4c6184;font-size:13px;border:0;min-height:38px;padding:7px}
+.draw-tabs .secondary[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #2230561f}
+.draw-fields,.draw-out,.draw-jobs{display:flex;flex-direction:column;gap:14px;overflow-wrap:anywhere}
+.draw-fields{margin-top:17px}
+.draw-fields .badge{align-self:flex-start}
+.draw-numbers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.draw-seed{align-items:end}
+.draw-seed label{flex:1}
+.draw-seed button{height:41px}
+.draw-actions,.draw-output-head,.draw-fields .row.spread{flex-wrap:wrap}
+.draw-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:47px 20px;border:1px dashed #d7e0f4;border-radius:12px;background:linear-gradient(145deg,#f4f7fe,#fafbff)}
+.draw-empty svg{width:56px;height:56px;background:#e4ebff;color:#4165d1;border-radius:15px;padding:14px}
+.draw-empty p{max-width:340px}
+.draw-tip{padding:10px 14px;background:#fff6e3;border-radius:10px}
+.draw-tip p{font-size:13px;color:#805125}
+.draw-model-list{white-space:pre-wrap}
+.draw-help{margin-top:18px}
+.draw-help p{font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+.draw-help a{font-size:14px}
+.draw-frame{display:grid;place-items:center;background:#f2f5fa;border-radius:11px;min-height:135px;overflow:hidden}
+.draw-frame canvas{display:block;max-width:100%;max-height:510px;object-fit:contain}
+.draw-job{width:100%;text-align:left;justify-content:space-between;padding:11px 14px}
+.draw-job[aria-pressed=true]{background:#f0f4ff;border-color:#a4b7ff}
+.job-id{display:grid;gap:4px}
+.job-id .caption{font-size:12px;font-weight:400}
+.draw-colors{display:flex;align-items:flex-start;justify-content:center;padding:9px 0 5px;flex-wrap:wrap;row-gap:11px}
+.draw-swatch{flex:1 1 55px;font:11px var(--mono);text-align:center;display:grid;row-gap:6px}
+.draw-swatch input[type=color]{cursor:pointer;appearance:none;padding:0;border:none;border-radius:0;height:80px;overflow:hidden}
+.draw-swatch input::-webkit-color-swatch-wrapper{padding:0}
+.draw-swatch input::-webkit-color-swatch{border:none}
+.draw-swatch:first-child input{border-radius:10px 0 0 10px}
+.draw-swatch:last-child input{border-radius:0 10px 10px 0}
+.draw-swatch input:focus-visible{position:relative;z-index:1}
+.draw-swatch small{font-size:11px}
+.draw-fields .text{align-self:flex-start}
+.graph-list{font-size:13px}
+.graph-list p{font-family:var(--mono);padding-top:3px}
+.answer .card-head{flex-wrap:wrap}
+.answer .card-head h2{margin-right:auto}
+@media(max-width:1080px){
+  aside nav{grid-template-columns:repeat(9,minmax(0,1fr))}
+}
+@media(max-width:990px){
+  .draw-layout{grid-template-columns:1fr}
+  .draw-queue{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+  .draw-empty{padding:20px}
+}
+@media(max-width:700px){
+  .draw-panel,.draw-head,.draw-out,.draw-jobs{padding:15px}
+  .draw-address strong{flex:1 1 72%}
+  .draw-address{gap:7px}
+  .draw-address .secondary{margin-left:auto}
+  .draw-queue{grid-template-columns:1fr}
+  .draw-layout,.draw-queue{gap:12px}
+  .draw-actions{gap:7px}
+  .draw-actions button{font-size:13px;padding:9px 10px}
+  .draw-tabs .secondary{font-size:12px;padding:6px 4px}
+  .draw-swatch{flex-basis:47px}
+  .draw-swatch small{font-size:10px}
+}
+@media(max-width:390px){
+  .draw-actions button{flex:1 1 120px;white-space:normal}
+  #imagePort{width:76px}
+  html[lang=en] aside nav button{font-size:9px}
+}
+@media(max-width:340px){
+  aside nav button{font-size:9px}
+  html[lang=en] aside nav button{font-size:8px}
+}
+
+.source-preview{background:repeating-conic-gradient(#edf0f8 0 25%,#fff 0 50%) 50%/18px 18px}
+.source-preview canvas{max-height:180px}
+.target-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.target-sizes .check{padding:9px 8px;gap:7px;min-width:0;border:1px solid var(--line);border-radius:11px;white-space:normal;font-size:13px}
+.target-sizes .check:has(:checked){color:#2c51cc;background:#f1f5ff;border-color:#9badff}
+.target-sizes .check:has(:disabled){cursor:default;opacity:.7}
+.target-item{display:grid;gap:3px;text-align:left;line-height:1.4}
+.target-item .caption{font-size:11px}
+.target-sizes input{flex-shrink:0}
+#fitColor{min-height:41px;padding:4px;cursor:pointer}
+.draw-out .draw-tabs{flex-wrap:wrap}
+.draw-out .draw-tabs button{flex:1 1 88px}
+.draw-out #useResultAsSource{align-self:flex-start}
+@media(min-width:991px) and (max-width:1199px),(max-width:500px){
+  .target-sizes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .draw-panel>.draw-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  .target-sizes .check{padding:7px 5px;gap:4px}
+  .target-item .caption{font-size:10px}
+  .draw-numbers{gap:7px}
+  #fitMode{padding-inline:5px;font-size:12px}
+}
