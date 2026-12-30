@@ -1,0 +1,42 @@
+{
+  "format": "qz-flow/1",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "Color designer",
+      "duty": "Use the brand, audience and context to propose five distinct #RRGGBB colors for dark text, primary, secondary, accent and light background. Explain each in one sentence.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "Readability review",
+      "duty": "Independently consider contrast and color vision risks. Suggest dark text, light background and a visible accent using #RRGGBB colors. Avoid unverified accessibility claims.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n3",
+      "name": "Palette editor",
+      "duty": "Use both recommendations. Choose dark text, primary, secondary, accent and light background in that order. Output only five distinct #RRGGBB codes on one line separated by single spaces. No explanation or extra punctuation.",
+      "slot": "A",
+      "parents": [
+        "n1",
+        "n2"
+      ]
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}

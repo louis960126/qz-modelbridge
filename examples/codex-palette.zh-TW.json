@@ -1,0 +1,42 @@
+{
+  "format": "qz-flow/1",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "色彩設計",
+      "duty": "依品牌、受眾與使用情境，提出五個不同的 #RRGGBB 色碼，依序為深色文字、主色、輔色、重點色、淺色背景。各用一句話說明。",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "易讀性檢查",
+      "duty": "獨立分析使用情境的對比與色覺風險，提出一組深色文字、淺色背景及可辨識的重點色。用 #RRGGBB 標示。未實測請勿宣稱符合無障礙標準。",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n3",
+      "name": "配色整合",
+      "duty": "綜合設計與易讀性建議，依序選出深色文字、主色、輔色、重點色、淺色背景。只輸出 5 個不同的 #RRGGBB 色碼，以一個半形空格分隔，不加標點或說明。",
+      "slot": "A",
+      "parents": [
+        "n1",
+        "n2"
+      ]
+    }
+  ],
+  "settings": {
+    "max_tokens": 1024,
+    "pause": false,
+    "concurrency": 2
+  }
+}

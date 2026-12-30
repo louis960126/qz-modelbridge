@@ -1,0 +1,47 @@
+{
+  "format": "qz-flow/1",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "openai",
+      "model": "gpt-6.3-astra",
+      "version": "responses"
+    },
+    {
+      "id": "B",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "version": "responses"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "Design",
+      "duty": "Propose the smallest workable solution to the user’s request. Include the objective, an approach and one observable pass condition. State assumptions and never invent test results. Limit your answer to 100 words.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "Risk review",
+      "duty": "Independently identify the most likely failure, a concrete way to check it and a fallback. Do not invent results. Limit your answer to 90 words.",
+      "slot": "B",
+      "parents": []
+    },
+    {
+      "id": "n3",
+      "name": "Synthesis",
+      "duty": "Turn the task and both inputs into one recommendation under three headings, Plan, Risks and Acceptance. Preserve key numbers, include one failure condition and a next step. Identify any conflicting claims. Never present recommendations as completed tests. Use at most 180 words.",
+      "slot": "A",
+      "parents": [
+        "n1",
+        "n2"
+      ]
+    }
+  ],
+  "settings": {
+    "max_tokens": 1400,
+    "pause": true
+  }
+}
