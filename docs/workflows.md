@@ -29,7 +29,7 @@ Filter by final results or all roles and choose **Save completed results**. Chec
 
 **Save the right file.** Connections saves A–H plus workbench settings. **Export flow** saves only connections used by the roles, together with names, instructions, edges, token limit, concurrency and pause setting. The file limit is 1 MiB. Both formats omit key fields, questions and replies. Inspect names, role instructions, ports and IDs before sharing. Import stops this tab's bridge, clears keys and inputs, and never starts a run.
 
-The workbench writes `qz-flow/1` for text-only teams. Adding a media node produces `qz-flow/2` with an `IMG` role and its settings. These files require the interactive 0.4.0 editor. Imported image workflows can contain prompts and model filenames. Inspect them even when the task field is empty. A later text role receives only a written summary of each selected media result.
+The workbench writes `qz-flow/1` for text-only teams. Adding a media node produces `qz-flow/2` with an `IMG` role and its settings. These files require the interactive editor. An `i2v` role requires 0.5.0 or later and exactly one single-image parent on the same port. Selected text roles supply motion instructions. The exported file contains the links, settings and any negative prompt. Image bytes and temporary job IDs stay out of the file. Imported image workflows can contain prompts and model filenames. Inspect them even when the task field is empty. A later text role receives only a written summary of each selected media result.
 
 ## Give an existing client one endpoint
 
