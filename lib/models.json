@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-30T04:00:00.000Z",
+  "models": {
+    "openai": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-5.4-mini"
+    ],
+    "anthropic": [
+      "claude-sonnet-5-6",
+      "claude-haiku-5-5",
+      "claude-opus-5-6"
+    ],
+    "gemini": [
+      "gemini-4-carbon",
+      "gemini-4-neon"
+    ],
+    "openrouter": [
+      "openai/gpt-oss-120b",
+      "google/gemini-4-neon"
+    ],
+    "groq": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "mistral": [
+      "mistral-small-latest",
+      "mistral-large-latest"
+    ]
+  }
+}
