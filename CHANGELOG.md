@@ -1,0 +1,35 @@
+# Changelog
+
+[English quick start](README.md) · [繁體中文快速上手](README.zh-TW.md)
+
+## 0.3.0 — First public release
+
+- Licensed the project under MIT. Bundled the runtime notices and linked provider conditions in both languages.
+- Kept Claude Desktop handoffs manual and the Anthropic API separate. The public build includes six fixed cloud API profiles and three local profiles.
+- Made public updates opt-in. Seven machine-readable sources replace automated reads of documentation pages.
+
+- **Account access on Windows**. Choose a model in a signed original client, review the billing source and approve individual text handoffs. Codex and Antigravity ran live. Copilot CLI is a preview and still needs authenticated verification. Claude Desktop supports manual copy, paste and approval.
+- **Block metered APIs**. Clear cloud keys and disable this tab’s cloud API calls and related bridges. Original clients and local endpoints remain available. Their own usage policies apply.
+- **Teams**. Set 1–32 roles, 1–8 concurrent roles and up to eight model connections. Assign connections across branches, inspect final output, download visible completed results and retry affected roles. A tab-specific queue keeps eight concurrent approvals responsive.
+- **ComfyUI**. Open an approved result as a palette or prompt. Import a restricted API graph, inspect model requirements, track jobs, download a sanitized PNG or resize one picture to four formats. Palettes and resizing work without model weights.
+- **Monitoring**. Check billing labels, quota snapshots where available and handoff status. Include ComfyUI on the desktop widget. The image queue stays separate from token totals.
+- **Examples**. Open a [Codex palette team](examples/codex-palette.en.json) in the editor or an [API palette graph](examples/brand-palette.api.json) in ComfyUI. [Detailed guides](docs/apps.md) cover login and review.
+
+**繁中摘要**　新增原廠帳戶、逐份核准、可調分工與並行數、批次下載、ComfyUI 色票與多尺寸輸出，監控補上用量來源及核准狀態。[授權分工教學](docs/apps.zh-TW.md) · [ComfyUI 教學](docs/comfy.zh-TW.md)
+
+## 0.2.0 — Local build
+
+- **Usage.** Inspect requests, successes, problems, reported tokens and elapsed time for the current tab. Local API traffic includes the upstream calls made by individual roles.
+- **Desktop widget.** Choose from 12 icons, 8 colors or an in-memory image. Pin connections A–H, hide names or use a compact layout. Picture-in-Picture keeps the widget on top in supported browsers. A separate window is also available.
+- **Request history.** Export up to 60 finished calls as CSV. Clearing activity leaves the remaining bridge allowance unchanged. Display preferences exclude tasks, keys and usage history.
+- **Examples.** Import the OpenAI Responses workflow in [English](examples/openai-team.en.json) or [Traditional Chinese](examples/openai-team.zh-TW.json). Both pause before the final role and cap each output at 1,400 tokens.
+
+**繁中摘要**　「使用監控」按目前分頁統計模型請求，包含本機 API 轉接的各角色，最近 60 筆已結束請求可匯出 CSV。可替 A 到 H 選圖示、顏色與釘選狀態，桌面小窗支援隱藏名稱及精簡排列。另附中英文 OpenAI 三人團隊流程。
+
+## 0.1.0
+
+- Connected local and cloud text models through ten profiles. Added side-by-side comparison, public model directories and API version selection.
+- Added Python and Node.js starter clients, reusable connection files and a short-lived Chat Completions bridge.
+- Added role-based workflows with parallel stages, optional pauses, selective retries, flow import and export, CLI execution and a single team endpoint.
+
+**繁中摘要**　支援十種連線、雙模型比較、官方型號目錄、Python 與 Node.js 範例。代理人團隊可分階段執行、指定上游、失敗續跑，也能把流程交給命令列或本機 API。
