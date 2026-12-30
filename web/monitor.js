@@ -213,8 +213,8 @@ function createMonitor(){
   }
   function perSlot(id){
     if(id==='IMG'){
-      const {state,live,count,done,ms,ended}=studio.activity();
-      return {s:infoFor(id),state,live,g:{started:count,done,last:ended?{ms,ended}:null}};
+      const {state,live,count,done,ms,ended,progress}=studio.activity();
+      return {s:infoFor(id),state,live,g:{started:count,done,progress,last:ended?{ms,ended}:null}};
     }
     const s=slots[id],g=snapshot.groups.find(r=>same(r,id));
     const live=snapshot.live.filter(r=>same(r,id)).length;
@@ -255,7 +255,7 @@ function createMonitor(){
       const name=prefs.mask?id:id+' · '+(s.model||provider);
       const label=stale?words.offline:(state==='waitingApproval'?appAccess.reviewLabel('waiting'):words[state])+(live>1?' ×'+live:'');
       const hint=!prefs.mask&&!prefs.compact&&s.model&&!stale?label+' · '+provider:label;
-      const durationText=g?.last&&!live&&!stale?duration(g.last.ms):'';
+      const durationText=!stale&&g?.progress?g.progress:g?.last&&!live&&!stale?duration(g.last.ms):'';
       const tile=group('widget-tile is-'+(stale?'stale':state),avatar(id),
         group('tile-label',html('strong',name),html('small',hint)),
         html('span',durationText,'tile-time'),html('i',null,'widget-light'));
@@ -404,7 +404,7 @@ function createMonitor(){
         info.append(html('small',counts+(partial?' *':''),'group-tokens'));
       }
       const desc=marker(state,live);
-      const label=group('link-current',desc,html('small',g?.last&&!live?
+      const label=group('link-current',desc,html('small',g?.progress?g.progress:g?.last&&!live?
         duration(g.last.ms)+' · '+num(g.started)+' '+words.count:id==='IMG'?appAccess.billing(s.provider,'local'):verName(s.version),'caption'));
       if(g?.last?.code)desc.title=t.errors[g.last.code]||g.last.code;
       const active=look(id).pin;

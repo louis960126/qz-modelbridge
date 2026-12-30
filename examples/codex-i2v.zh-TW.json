@@ -1,0 +1,86 @@
+{
+  "format": "qz-flow/2",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "靜態構圖設計",
+      "duty": "你是自然攝影構圖設計師。依任務寫 SDXL 正向提示詞，先寫視覺焦點與明確的前景、中景、遠景。用快門凝結清晰的動態細節，構圖留白、明確地平線與寫實光線。只交付一段 45 到 65 個英文單字的攝影描述，不要標題、說明、標記、網址或指令。只寫希望出現在照片中的內容。燈塔以 red and white lighthouse 描寫，不另外描寫塔頂的燈罩。不可讀檔、使用工具或查詢外部資料。",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "動態鏡頭設計",
+      "duty": "你是自然紀錄片動態攝影師。為 Wan 2.2 圖片轉影片寫動作提示詞。描述現有畫面中物件的連續動作和方向、前景與遠方的不同變化和緩慢的攝影機運動。保留原有主體、位置和光線，不加新主體。只交付一段 45 到 75 個英文單字的具體鏡頭描述，不要標題、說明、標記、網址或指令。不可讀檔、使用工具或查詢外部資料。",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n3",
+      "name": "SDXL 首幀攝影",
+      "duty": "核對靜態構圖提示詞及參數，經核准後在本機產生一張圖片。",
+      "slot": "IMG",
+      "parents": [
+        "n1"
+      ],
+      "media": {
+        "kind": "classic",
+        "port": 8188,
+        "model": "sd_xl_base_1.0.safetensors",
+        "width": 1280,
+        "height": 704,
+        "steps": 32,
+        "seed": 63481,
+        "negative": "floating objects, lantern, balloon, sun disc, multiple towers, second lighthouse, illustration, painting, cartoon, aerial view, fog, storm clouds, motion blur, long exposure, soft focus, people, letters, watermark, text, logo",
+        "cfg": 5.6
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Wan 2.2 圖片轉影片",
+      "duty": "核對 SDXL 的首幀預覽與動作提示詞。經核准後，將圖片交給同一台本機 ComfyUI，使用 Wan 2.2 TI2V 5B 生成影片。",
+      "slot": "IMG",
+      "parents": [
+        "n3",
+        "n2"
+      ],
+      "media": {
+        "kind": "i2v",
+        "port": 8188,
+        "unet": "wan2.2_ti2v_5B_fp16.safetensors",
+        "vae": "wan2.2_vae.safetensors",
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "width": 1280,
+        "height": 704,
+        "length": 121,
+        "steps": 22,
+        "seed": 518892,
+        "format": "mp4",
+        "negative": "still image, freeze frame, stuttering, time lapse, camera shake, flicker, cut, dissolve, morphing, distorted structures, duplicated subjects, overexposed, blurry, people, letters, captions, watermark"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "交付彙整",
+      "duty": "你是交付編輯。根據兩筆本機檔案的文字摘要，分別列出圖片與影片規格，再提醒使用者分別下載這兩個檔案。使用台灣繁體中文，總共三行。完整照錄寬、高及影片格式數字，不臆測沒有提供的規格，不評論畫面品質。不使用 Markdown。不可讀檔、使用工具或查詢外部資料。",
+      "slot": "A",
+      "parents": [
+        "n3",
+        "n4"
+      ]
+    }
+  ],
+  "settings": {
+    "max_tokens": 720,
+    "pause": false,
+    "concurrency": 2
+  }
+}

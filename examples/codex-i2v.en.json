@@ -1,0 +1,86 @@
+{
+  "format": "qz-flow/2",
+  "connections": [
+    {
+      "id": "A",
+      "provider": "codex",
+      "model": "",
+      "version": "codex-app"
+    }
+  ],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "Composition designer",
+      "duty": "Describe the requested landscape in one English SDXL prompt of 45 to 65 words. Specify the subject, position, camera, light and crisp foreground details. Use red and white lighthouse for this coastal example. Only include what belongs in the photograph. No heading, links, tool calls or external research.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n2",
+      "name": "Motion designer",
+      "duty": "Describe motion for Wan 2.2 image to video. Write a single English paragraph of 45 to 75 words. Show continuous movement, direction, timing and a restrained camera move. Preserve the original setting and subject. Do not invent new objects, access files or use tools.",
+      "slot": "A",
+      "parents": []
+    },
+    {
+      "id": "n3",
+      "name": "SDXL first frame",
+      "duty": "Review the prompt and render a single local image after approval.",
+      "slot": "IMG",
+      "parents": [
+        "n1"
+      ],
+      "media": {
+        "kind": "classic",
+        "port": 8188,
+        "model": "sd_xl_base_1.0.safetensors",
+        "width": 1280,
+        "height": 704,
+        "steps": 32,
+        "seed": 63481,
+        "negative": "floating objects, lantern, balloon, sun disc, multiple towers, second lighthouse, illustration, painting, cartoon, aerial view, fog, storm clouds, motion blur, long exposure, soft focus, people, letters, watermark, text, logo",
+        "cfg": 5.6
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Wan 2.2 image to video",
+      "duty": "Review the first frame and motion prompt. Send to the same local ComfyUI only after approval.",
+      "slot": "IMG",
+      "parents": [
+        "n3",
+        "n2"
+      ],
+      "media": {
+        "kind": "i2v",
+        "port": 8188,
+        "unet": "wan2.2_ti2v_5B_fp16.safetensors",
+        "vae": "wan2.2_vae.safetensors",
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "width": 1280,
+        "height": 704,
+        "length": 121,
+        "steps": 22,
+        "seed": 518892,
+        "format": "mp4",
+        "negative": "still image, freeze frame, stuttering, time lapse, camera shake, flicker, cut, dissolve, morphing, distorted structures, duplicated subjects, overexposed, blurry, people, letters, captions, watermark"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Delivery editor",
+      "duty": "Use the two media summaries to list the image and video dimensions and file formats, then remind the user to download both. Three lines. Preserve all reported numbers and avoid comments on visual quality. Do not access files or use tools.",
+      "slot": "A",
+      "parents": [
+        "n3",
+        "n4"
+      ]
+    }
+  ],
+  "settings": {
+    "max_tokens": 720,
+    "pause": false,
+    "concurrency": 2
+  }
+}

@@ -106,17 +106,19 @@ function toast(text) {
   $('toast').textContent=text;
   toastTimer=setTimeout(()=>$('toast').textContent='',4400);
 }
-function confirmAction(title,text,connections=[]) {
+function confirmAction(title,text,connections=[],preview=null) {
   if(ended()||$('confirm').open) return Promise.resolve(false);
   $('confirmTitle').textContent=title;
   const billed=[...new Set(connections.map(id=>slots[id]?.provider))].filter(id=>providers[id]?.eligibility);
   const conditions=billed.map(id=>providers[id].name+' · '+providers[id].eligibility[lang]);
   $('proceed').textContent=billed.length?t.eligible:t.proceed;
   $('confirmDetail').textContent=[...conditions,text].join('\n\n');
+  $('confirmDetail').scrollTop=0;$('confirmDetail').tabIndex=0;
+  if(preview)$('confirmDetail').before(preview);
   return new Promise(resolve=>{
-    $('confirm').onclose=()=>resolve($('confirm').returnValue==='yes');
+    $('confirm').onclose=()=>{preview?.remove();$('confirm').onclose=null;resolve($('confirm').returnValue==='yes');};
     $('confirm').returnValue='no';
-    $('confirm').showModal();$('cancel').focus();
+    $('confirm').showModal();$('confirm').scrollTop=0;$('cancel').focus({preventScroll:true});
   });
 }
 $('cancel').onclick=()=>$('confirm').close('no');
@@ -831,12 +833,20 @@ function editRole(){
   box.append(group('role-fields',field(t.roleName,name),field(t.connect,linked),group('row role-actions',setup,remove)));
   if(n.slot==='IMG')studio.agent.editor(box,n,modified);
   else box.append(field(t.duty,duty));
-  const options=group('row parents',html('b',t.parents));
+  const first=n.media?.kind==='i2v';
+  const options=group('row parents',html('b',first?(lang==='zh'?'首幀與動作提示':'First frame & motion'):t.parents));
   for(const x of team.slice(0,team.indexOf(n))) {
     const l=html('label',null,'check');const c=inp(null,'checkbox');
     c.checked=n.parents.includes(x.id);
-    c.onchange=()=>{n.parents=c.checked?[...n.parents,x.id]:n.parents.filter(p=>p!==x.id);modified();};
-    l.append(c,x.name||t.newRole);options.append(l);
+    const photo=first&&x.slot==='IMG';
+    if(photo&&!c.checked&&!Flow.frameParent({...n,parents:[x.id]},team))c.disabled=true;
+    c.onchange=()=>{
+      if(photo&&c.checked)n.parents=n.parents.filter(id=>team.find(p=>p.id===id)?.slot!=='IMG');
+      n.parents=c.checked?[...n.parents,x.id]:n.parents.filter(p=>p!==x.id);modified();
+      if(photo)editRole();
+    };
+    const suffix=first?(photo?(lang==='zh'?' · 首幀':' · Frame'):(lang==='zh'?' · 動作提示':' · Motion')):'';
+    l.append(c,(x.name||t.newRole)+suffix);options.append(l);
   }
   if(!team.indexOf(n))options.append(html('span',t.noParent,'caption'));
   box.append(options);
@@ -1018,14 +1028,23 @@ $('templates').onchange=async e=>{
   selectedRole=media?team.at(-1).id:'n1';results.clear();flowPhase='';resetResize();refreshTeam();
   if(media){$('teamConnections').open=team.some(n=>n.slot!=='IMG');$('editor').scrollIntoView({block:'center'});}
 };
-$('addComfy').onclick=()=>{
+function appendTool(parent,kind='cards'){
   if(team.length>=Flow.maxRoles||busy||pending)return;
   const id=Array.from({length:Flow.maxRoles},(_,i)=>'n'+(i+1)).find(key=>!team.some(n=>n.id===key));
-  const parent=team.find(x=>x.id===selectedRole)||team.at(-1);
-  team.push(studio.agent.make(id,[parent.id]));
+  const next=studio.agent.make(id,[parent.id],kind);
+  if(kind==='i2v'){
+    next.media.port=parent.media.port;
+    const {width,height}=studio.agent.frameSize(parent)||parent.media;
+    if(width&&height){
+      const [w,h]=ImageFlow.bestSize(width,height);
+      Object.assign(next.media,{width:w,height:h});
+    }
+  }
+  team.push(next);
   selectedRole=id;flowPhase='';refreshTeam();
   $('mediaKind').focus({preventScroll:true});$('editor').scrollIntoView({block:'center'});
-};
+}
+$('addComfy').onclick=()=>appendTool(team.find(x=>x.id===selectedRole)||team.at(-1));
 $('addRole').onclick=()=>{
   if(team.length>=Flow.maxRoles)return;
   const last=team.at(-1);

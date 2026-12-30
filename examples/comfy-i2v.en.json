@@ -1,0 +1,52 @@
+{
+  "format": "qz-flow/2",
+  "connections": [],
+  "roles": [
+    {
+      "id": "n1",
+      "name": "SDXL first frame",
+      "duty": "Review the prompt and render a single local image after approval.",
+      "slot": "IMG",
+      "parents": [],
+      "media": {
+        "kind": "classic",
+        "port": 8188,
+        "model": "sd_xl_base_1.0.safetensors",
+        "width": 1216,
+        "height": 704,
+        "steps": 30,
+        "seed": 63481,
+        "negative": "motion blur, low resolution, text, watermark",
+        "cfg": 5.6
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Wan 2.2 image to video",
+      "duty": "Review the first frame and motion prompt. Send to the same local ComfyUI only after approval.",
+      "slot": "IMG",
+      "parents": [
+        "n1"
+      ],
+      "media": {
+        "kind": "i2v",
+        "port": 8188,
+        "unet": "wan2.2_ti2v_5B_fp16.safetensors",
+        "vae": "wan2.2_vae.safetensors",
+        "clip": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "width": 832,
+        "height": 480,
+        "length": 49,
+        "steps": 25,
+        "seed": 518892,
+        "format": "mp4",
+        "negative": "freeze frame, stuttering, camera shake, flicker, distorted shapes, overexposed, blurry, captions, watermark"
+      }
+    }
+  ],
+  "settings": {
+    "max_tokens": 720,
+    "pause": false,
+    "concurrency": 2
+  }
+}

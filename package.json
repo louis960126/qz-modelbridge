@@ -1,6 +1,6 @@
 {
   "name": "qz-modelbridge",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Connect local models and cloud APIs, review agent handoffs, and turn ComfyUI images and scripts into video.",
   "license": "MIT",
   "private": true,

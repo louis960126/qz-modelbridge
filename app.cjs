@@ -6,7 +6,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 const sea = require('node:sea');
 const {runHost} = require('./lib/server.cjs');
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 
 function readAsset(name) {
   return sea.isSea() ? sea.getAsset(name,'utf8') : fs.readFileSync(path.join(__dirname,'web',name),'utf8');

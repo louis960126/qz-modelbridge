@@ -38,9 +38,13 @@ Only connect to software you trust. An imported workflow is parsed as a restrict
 
 For resizing, the browser decodes the selected image, scales large sources and encodes a new PNG. Only a confirmed upload can be used by the fixed resize graph. The file loader is limited to the newly returned temporary image reference. Downloads omit PNG metadata chunks, but visible text, faces or other private details can remain in the pixels. An exported graph may include prompt text and model names.
 
+For image to video, a manually selected file follows the same rasterization rules. An image produced in this session uses an opaque receipt scoped to its tab and local port. The fixed Wan 2.2 recipe rechecks the selected PNG against the reviewed SHA-256 and reads back the temporary upload before queuing a job. A missing or changed source stops submission. The file loader accepts only a freshly generated temporary name. Imported graphs cannot use this loader. Use a trusted local installation because the server controls its own storage and model execution.
+
+A read-only loopback WebSocket may supply the sampler step counter. Only the expected job and sampler node can update it. HTTP history and queue checks determine completion. Unavailable progress messages never trigger a new submission.
+
 Preview files, uploaded sources, job history and optional saved output can remain on the ComfyUI machine. Clear them there if needed. Removing a queued job addresses that specific ID only. Closing this program does not cancel an accepted render or clear ComfyUI's history. Check the original queue after a timeout before submitting again.
 
-Media nodes require an interactive review of their destination, prompts and settings. A title-card job sends colors and sizes to ComfyUI and renders the lettering locally. A Wan job sends the prompt and model settings and retrieves bounded temporary image frames. A sequence editor takes selected image results in order. Only text summaries of media are included in subsequent text calls. Those summaries, the task and any other selected text may go to a cloud role.
+Media nodes require an interactive review of their destination, prompts and settings. A title-card job sends colors and sizes to ComfyUI and renders the lettering locally. A Wan job sends the prompt, model settings and the approved first frame for image to video. It retrieves a bounded sequence of temporary frames. A sequence editor takes selected image results in order. Only text summaries of media are included in subsequent text calls. Those summaries, the task and any other selected text may go to a cloud role.
 
 The media team format `qz-flow/2` is for the interactive editor only. The exported file can contain model filenames and every prompt in an imported graph. Review those fields and any visible content before sharing. A downloaded clip or image can contain identifying information even after metadata removal.
 

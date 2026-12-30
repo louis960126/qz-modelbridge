@@ -26,7 +26,7 @@
 .node-preview video{display:block;width:min(100%,600px);max-height:350px;margin-inline:auto;background:#121d34;border-radius:10px}
 .node-preview-bar{flex-wrap:wrap}
 .node-preview-bar button{white-space:normal}
-#mediaReview{width:min(655px,94vw)}
+#mediaReview{width:min(655px,94vw);padding-bottom:0;scroll-padding-bottom:84px}
 #mediaReview .caption{margin:10px 0 14px}
 #mediaReview h2{overflow-wrap:anywhere}
 #mediaReview summary{color:#254ab7;font-size:14px}
@@ -34,6 +34,27 @@
 #mediaReview .media-summary{background:#eaf7f3;color:#145349}
 #mediaReview pre.warning-message{background:#fff3ef}
 #mediaReview .row{flex-wrap:wrap}
+#mediaReview .media-decisions{position:sticky;bottom:0;background:#fff;padding-block:12px 16px;border-top:1px solid #dce5ed;justify-content:flex-end}
+#mediaReview textarea{scroll-margin-bottom:88px}
+.media-settings .draw-numbers input[type="number"]{min-width:0}
+.first-frame{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:center;padding:12px;margin-block:10px;border:1px solid #b4dcd6;border-radius:12px;background:#f0faf7;color:#124e46}
+.first-frame canvas{display:block;margin-inline:auto;max-width:100%;height:auto;max-height:248px;object-fit:contain;border-radius:7px}
+.first-description{display:grid;gap:3px;overflow-wrap:anywhere}
+.first-description strong{font-size:14px;line-height:1.45}
+.first-description .caption{color:#365f5b}
+.frame-source{display:grid;gap:7px;min-width:0}
+.frame-source .row{flex-wrap:wrap}
+.frame-source button,.media-to-wan{white-space:normal}
+.frame-source .first-frame:empty{display:none}
+#confirm .first-frame canvas{max-height:168px}
+#confirm .first-frame{padding:9px}
+#confirm .first-frame+#confirmDetail{margin:6px 0 16px;line-height:1.58}
+@media(max-height:560px){
+  #confirm .first-frame{grid-template-columns:minmax(0,30%) 1fr;margin-block:5px}
+  #confirm .first-frame canvas{max-height:80px}
+  #confirm .first-frame .caption{font-size:12px}
+}
+.frame-source .warning-message,.media-settings .warning-message{overflow-wrap:anywhere}
 .movie-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:start}
 .movie-editor,.movie-view,.movie-audio,.movie-shots,.movie-result,.movie-live,.image-actions{display:grid;gap:14px;overflow-wrap:anywhere}
 .movie-view{position:sticky;top:14px}
@@ -92,7 +113,7 @@
   .movie-controls button{padding-inline:9px}
   .movie-layout .draw-numbers{gap:9px}
   .movie-layout .draw-numbers select{font-size:13px;padding-left:7px;padding-right:15px}
-  #mediaReview{padding:17px}
+  #mediaReview{padding:17px 17px 0}
   #drawPanel .draw-tabs button{flex-basis:42%}
   .media-open,.media-download{white-space:normal}
   .movie-editor .shot-tools{gap:4px}

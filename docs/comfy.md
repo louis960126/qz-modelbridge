@@ -5,7 +5,7 @@
 ## Start in the team editor
 
 1. Start a trusted [ComfyUI installation](https://docs.comfy.org/installation/desktop/install) on this computer. ModelBridge connects to `127.0.0.1`. Match the port to your server. The initial setting is `8188`.
-2. In **Agent team**, select the role that will supply text and click **Add ComfyUI node**. Pick an output and check the input roles below it. Clear the selection to use the task directly. An image sequence needs at least one image source.
+2. In **Agent team**, select the role that will supply text and click **Add ComfyUI node**. Pick an output and check the input roles below it. Clear the selection to use the task directly. An image sequence needs at least one image source. Image to video needs exactly one single-image source.
 3. Choose **Check connection & models** to inspect the selected port and available weights. The local editing node only needs your browser. Each node takes one of the team's 32 places. Media reviews run one at a time.
 4. Run the team. Inspect each node's actual text, settings and destination after the text roles finish. Edit this submission, then choose **Approve and queue** or **Approve and edit**. A declined job pauses dependent work.
 5. Select a completed node to see its output. Use **Preview & export** for image formats. You can play and download videos directly. Save your work before leaving or reloading the tab.
@@ -16,7 +16,8 @@
 | Color preview | One to eight distinct `#RRGGBB` colors | Built-in ComfyUI nodes, no weights |
 | Text to image | A scene description | A compatible image checkpoint |
 | Image API workflow | Select one prompt to replace | A ComfyUI API graph and its models |
-| AI video · Wan 2.1 | A visual description with motion and camera direction | Compatible T2V weights, text encoder and VAE |
+| Image to video · Wan 2.2 | One earlier image and a motion prompt | Wan 2.2 TI2V 5B, UMT5 XXL and Wan 2.2 VAE |
+| Text to video · Wan 2.1 | A visual description with motion and camera direction | Compatible T2V weights, text encoder and VAE |
 | Image sequence | Earlier image nodes and optional text roles for captions | Completed images. Editing queues no more renders. |
 
 ![Two ComfyUI nodes create the images for a local video editing node.](img/node.png)
@@ -48,15 +49,53 @@ Text roles receive summaries of media. They cannot inspect the actual pictures o
 
 Local encoding uses browser [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API). Actual support depends on the browser and operating system. If encoding fails, switch formats, try a recent Chrome or Edge or lower the resolution to 720p. Photos, captions, narration and unsaved video in this editor stay in the current tab.
 
+## Animate a generated image with Wan 2.2
+
+Wan 2.2 TI2V 5B conditions the video on the first frame you approve. Try 832 × 480, 49 frames and 25 steps first. To preserve the full composition at the larger size, set both SDXL and Wan to 1280 × 704.
+
+| Starting point | How to proceed |
+| --- | --- |
+| A completed image | Click **Animate with Wan**. In Agent team this appends a linked node and keeps completed results. In the image preview it opens the video tool with this picture selected. |
+| A photo on disk | Choose **Images & video → AI video → Image to video · Wan 2.2 → Choose first frame**. Select a PNG, JPEG or WebP up to 12 MiB and 32 megapixels. |
+| Local models only | Apply **SDXL image → Wan 2.2 video** in Agent team or import the [local two-node flow](../examples/comfy-i2v.en.json). |
+| A Codex subscription | Check your plan and allowance, select the Codex model, then import the [lighthouse team](../examples/codex-i2v.en.json). Two roles plan composition and motion independently. SDXL creates the image. Wan animates it. A third text role summarizes the resulting specifications. The three text calls use the provider allowance. |
+
+Save existing work before importing a team. For a different subject, adjust the lighthouse example's composition instructions and negative prompt.
+
+![Choose Image to video in AI video. The first frame preview updates as the output size changes.](img/i2v.png)
+
+### Model files
+
+Follow [ComfyUI's Wan 2.2 guide](https://docs.comfy.org/tutorials/video/wan/wan2_2) and the [SDXL model card](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0). No weights are bundled. Skip SDXL when you already have an image.
+
+| ComfyUI directory | Recommended filename |
+| --- | --- |
+| `models/checkpoints` | `sd_xl_base_1.0.safetensors` |
+| `models/diffusion_models` | `wan2.2_ti2v_5B_fp16.safetensors` |
+| `models/text_encoders` | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` |
+| `models/vae` | `wan2.2_vae.safetensors` |
+
+The encoder can also be `umt5_xxl_fp16.safetensors`. Keep these filenames to enable matching. Wan 2.1 T2V weights and VAE are incompatible. Check your ComfyUI version if the `Wan22ImageToVideoLatent` first-frame input is missing.
+
+### Review a handoff and retry
+
+1. Use **Check connection & models**. Both image and video must use the same local port. Try “A red and white lighthouse on the right headland at sunrise, waves crashing on dark rocks in the foreground, camera gliding slowly forward.”
+2. Approve the image and wait for SDXL. Select exactly one prior image node with one output. Other selected text roles supply the motion prompt. With no text role, the task is prefilled.
+3. Inspect the first-frame crop. Try “Waves roll in from the left, white spray erupts over the rocks, then foam recedes. The lighthouse stays steady.” Decline to hold the video. Retry the video alone with the same image. Rerunning SDXL invalidates dependent results.
+4. After approval a linked PNG is checked against its SHA-256 and passed through a private temporary `LoadImage` to `Wan22ImageToVideoLatent.start_image`. Changed or expired images stop the job. Selected local files are rasterized in the tab, with downscaling for large inputs and a white background for transparency. Local ComfyUI may retain images and prompts.
+5. Use 17, 33, 49, 65, 81, 97 or 121 frames at 24 fps and 1–50 steps. Sizes are 832 × 480 or 1280 × 704 in either orientation, or 640 × 640. At 121 frames the clip lasts about 5.04 seconds. Larger settings use more memory. Download a silent MP4 or WebM. The VAE and video encoding can change first-frame pixels.
+
+The sampler count comes from ComfyUI. Decode, frame retrieval and browser encoding follow sampling. If progress messages are unavailable, the workbench still polls the queue and history. **Re-encode** changes the format while temporary frames are available. Download both files before closing the tab.
+
 ## Generate new frames with Wan 2.1
 
 Check [ComfyUI's Wan 2.1 guide](https://docs.comfy.org/tutorials/video/wan/wan-video) and [model license](https://huggingface.co/Comfy-Org/Wan-2.1) before choosing your files. No weights are bundled or downloaded. Use a text-to-video model, compatible UMT5 encoder and Wan VAE. The list shows candidates. Check compatibility separately.
 
-1. Choose **AI video · Wan 2.1** in the team editor and click **Check connection & models**. For a standalone job, use **Images & video → AI video → Check connection**.
+1. Choose **Text to video · Wan 2.1** in the team editor and click **Check connection & models**. For a standalone job, use **Images & video → AI video → Check connection**.
 2. Choose the three corresponding `.safetensors` files. Start small with 512 × 288, 17 frames and a prompt such as “Static camera, morning light on the coast, small waves rolling onto sand.” The supported lengths are 17, 33, 49, 65 and 81 frames at 16 fps. Choose 1–50 steps. Time and VRAM requirements depend on the model and settings.
 3. Check the files, prompts, dimensions and steps before approving. The browser retrieves the temporary frames in order and encodes a silent clip. If encoding fails while frames remain readable, try building in another format without rerunning the model.
 
-**Verification** — ComfyUI 0.50.0 rendered backgrounds, palettes and resized images for 0.4.0. Actual local video editing and encoding were verified. Wan tests covered settings, controlled frame order and encoding. Image and video weight inference remains unverified.
+**Verification** — Local ComfyUI 0.50.0 and an RTX 5070 Ti ran SDXL image generation, Wan 2.1 text to video and Wan 2.2 image to video. Other weights, GPUs and browser combinations require separate checks.
 
 ## Preview a color palette
 

@@ -6,7 +6,7 @@
 
 **Give an agent a brief, review the copy and let a ComfyUI node turn it into a short video.** You can also assign two image jobs and pass the completed pictures to a local editing node. Pick the inputs and see the output at every step.
 
-These instructions cover **0.4.0**. Check the version in the top left. Multiple roles can share an account. No ModelBridge registration is required. Bring your own models, provider accounts or API keys.
+These instructions cover **0.5.0**. Check the version in the top left. Multiple roles can share an account. No ModelBridge registration is required. Bring your own models, provider accounts or API keys.
 
 ![Two ComfyUI nodes feed a local video editor in the agent workflow.](docs/img/node.png)
 
@@ -32,6 +32,14 @@ node app.cjs
 **Want to use only your app accounts and local tools?** Open **Connections → Block metered APIs**. Confirm to clear cloud keys and stop cloud-key bridges in this tab. App subscriptions and local forwarding can still have costs. The block applies to this tab, including eligible reloads. Check the banner before dispatch.
 
 Use `Local-only.cmd` or `node app.cjs --offline` for local models and ComfyUI. This disables app connections, public updates and direct cloud calls in ModelBridge. Other software can still access the network.
+
+## Animate a generated image
+
+In **Agent team**, choose **SDXL image → Wan 2.2 video**. Review the generated image, crop and motion before Wan 2.2 TI2V 5B receives the first frame. Already have an image? Use **Animate with Wan** on a result or open **Images & video → AI video → Image to video · Wan 2.2** and select a file.
+
+- [Two local nodes](examples/comfy-i2v.en.json) use your own instructions. Start at 832 × 480 and 49 frames.
+- [Five-role Codex team](examples/codex-i2v.en.json) has separate composition and motion writers, an SDXL image node, a Wan video node and a delivery editor. Three text calls use your provider allowance. Adjust the lighthouse example’s instructions and negative prompt when changing subjects.
+- [Check weights, the first frame and retries](docs/comfy.md). Download the image and movie separately before closing the tab. Media previews and encoding run locally. Text roles receive written summaries of media.
 
 ## Make a nine-second video from three lines
 
@@ -85,7 +93,7 @@ Use **Usage** to review calls, available token counts, handoff decisions and ela
 
 ![A prior 0.2.0 OpenAI Responses run with two parallel calls followed by one synthesis.](docs/img/monitor.png)
 
-**Test scope** — A signed-in Codex client supplied three lines in 0.4.0. After review, ComfyUI 0.50.0 rendered the backgrounds and the browser encoded a nine-second portrait MP4. Tests also covered a two-image handoff, narration, MP4, WebM and all three image downloads. Wan 2.1 checks covered request validation, a controlled frame batch and encoding. Video and image weight inference remains unverified. Antigravity previously completed a signed-in assignment. Claude Desktop used controlled manual replies. Copilot CLI has no authenticated check yet. The 32-role test used a local HTTP fixture.
+**Test scope** — A signed-in Codex subscription, local ComfyUI 0.50.0 and an RTX 5070 Ti completed the five-role flow. Wan 2.2 received the approved 1280 × 704 SDXL still and generated 121 frames for a silent 24 fps MP4. Performance and codec availability depend on your setup. Earlier checks covered Wan 2.1 text to video, signed-in Antigravity, controlled manual replies from Claude Desktop and 32 roles on a local HTTP fixture. Copilot CLI has no authenticated check yet.
 
 **Updates** — Public checks are opt-in. When enabled, checks run on use after seven days. Public metadata and account model lists have separate controls. Your selected model IDs stay pinned. Providers can retarget aliases. New protocols require a reviewed software change.
 
