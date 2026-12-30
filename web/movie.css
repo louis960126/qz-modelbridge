@@ -1,0 +1,103 @@
+.media-tabs{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.media-tabs button{padding:10px 16px}
+.media-tabs [aria-pressed=true]{background:#e6eeff;border-color:#96b1fc;color:#163eaf}
+.media-tabs svg,#addComfy svg{width:17px;height:17px}
+#addComfy{color:#076753;border-color:#a9d9cf;background:#f0faf6}
+#addComfy:hover{background:#dbf4ec}
+.role-node.media-node{background:linear-gradient(120deg,#effbf6,#fcfffe);border-color:#9ed7c7}
+.role-node.media-node[aria-pressed=true]{outline-color:#138371;background:#effbf6}
+.media-node b{color:#0d564b}
+.media-node .chip{font-size:11px}
+.media-settings{display:grid;gap:12px;padding:16px;border:1px solid #d3e7e4;border-radius:12px;background:#f6fcfa;margin:8px 0 13px}
+.media-settings>.badge{justify-self:start}
+.media-settings .caption,.movie-editor .caption,.movie-view .caption,.image-actions .caption{color:#54627a}
+.media-row,.media-options{display:grid;gap:12px;align-items:end;grid-template-columns:minmax(0,2fr) minmax(110px,1fr) auto}
+.media-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.media-row button{min-height:41px}
+.media-settings .field,.movie-view .field{min-width:0}
+.media-settings .draw-numbers{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.media-progress{color:#00614f;font-weight:650}
+.media-progress:empty{display:none}
+.media-strip{display:flex;gap:10px;overflow-x:auto;padding:3px 0 10px}
+.media-strip figure{flex:0 0 auto;margin:0;max-width:165px}
+.media-strip canvas{width:158px;height:88px;display:block;object-fit:contain;background:#1e2d42;border-radius:7px}
+.media-strip figcaption{font-size:12px;overflow-wrap:anywhere;color:#3f5275;padding-top:3px}
+.node-preview{display:grid;gap:10px;border-top:1px solid #d3e7e4;padding-top:14px}
+.node-preview video{display:block;width:min(100%,600px);max-height:350px;margin-inline:auto;background:#121d34;border-radius:10px}
+.node-preview-bar{flex-wrap:wrap}
+.node-preview-bar button{white-space:normal}
+#mediaReview{width:min(655px,94vw)}
+#mediaReview .caption{margin:10px 0 14px}
+#mediaReview h2{overflow-wrap:anywhere}
+#mediaReview summary{color:#254ab7;font-size:14px}
+#mediaReview pre{padding:12px 14px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;max-height:25vh;overflow:auto;background:#f3f6fc}
+#mediaReview .media-summary{background:#eaf7f3;color:#145349}
+#mediaReview pre.warning-message{background:#fff3ef}
+#mediaReview .row{flex-wrap:wrap}
+.movie-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:start}
+.movie-editor,.movie-view,.movie-audio,.movie-shots,.movie-result,.movie-live,.image-actions{display:grid;gap:14px;overflow-wrap:anywhere}
+.movie-view{position:sticky;top:14px}
+.movie-layout .row,.image-actions .row,.movie-rebuild,.movie-result .row{flex-wrap:wrap;gap:9px}
+.movie-view select,.movie-editor select,.movie-rebuild select,.image-actions select{min-height:40px}
+.movie-editor select,.movie-rebuild select,.image-actions select{width:auto;max-width:100%}
+.movie-audio{padding-top:14px;border-top:1px solid var(--line);gap:7px}
+.movie-shots:empty,.movie-exported:empty{display:none}
+.movie-shots{gap:8px;max-height:510px;padding:3px;overflow:auto}
+.movie-shot{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;align-items:center;background:var(--wash);padding:9px;border:1px solid transparent;border-radius:12px}
+.active-shot{background:#eff4ff;border-color:#9cb4ff}
+.shot-fields{display:grid;gap:6px}
+.shot-fields input{padding:6px 9px;min-height:36px}
+.shot-tile{position:relative;display:block;overflow:hidden;padding:0;border:0;min-height:0}
+.shot-tile canvas{width:100%;height:auto;display:block}
+.shot-tile span{position:absolute;left:3px;top:3px;color:#fff;background:#081834b8;border-radius:5px;font:11px var(--mono);padding:3px 5px}
+.shot-tools select{margin-right:auto;padding:4px 7px;font-size:13px;min-height:34px}
+.shot-tools input[type=color]{width:35px;min-height:30px;height:33px;padding:2px;cursor:pointer}
+.shot-tools button{min-width:32px;min-height:34px;background:#fff;border:1px solid #dbe3f3;padding:4px;font-size:16px}
+.movie-layout .shot-tools{gap:5px}
+.movie-live canvas,.movie-result video{width:100%;height:auto;object-fit:contain;background:#10192c;border-radius:12px;max-height:min(50vh,480px);display:block}
+.movie-result video{min-height:170px}
+.movie-layout .movie-controls{flex-wrap:nowrap}
+.movie-controls input{accent-color:var(--blue);flex:1;min-height:24px;padding:0}
+.movie-controls small{font-variant-numeric:tabular-nums;white-space:nowrap}
+.movie-progress progress{accent-color:var(--blue);flex:1}
+.movie-layout .check{font-weight:500}
+.movie-layout .warning-message{background:#fff3ef;padding:10px;border-radius:8px}
+.movie-layout .movie-empty{padding:45px 15px}
+.image-actions{gap:7px}
+#sourceFormat,#imageFormat{min-width:85px}
+#drawPanel .draw-tabs:not([hidden]){flex-wrap:wrap}
+#drawPanel .draw-tabs button{line-height:1.5;flex-basis:19%}
+#drawPanel .draw-tabs[hidden]+.draw-fields{margin-top:0}
+#drawPanel .draw-tip button{white-space:normal}
+#drawOutput video{max-height:min(56vh,530px)}
+@media(max-width:1180px){
+  .movie-editor,.movie-view{padding:16px}
+  .movie-shot{grid-template-columns:50px minmax(0,1fr);gap:8px}
+}
+@media(max-width:1000px){
+  .movie-layout{grid-template-columns:1fr}
+  .movie-shots{max-height:350px}
+  .movie-view{position:static}
+  .media-row{grid-template-columns:minmax(0,2fr) minmax(105px,1fr)}
+  .media-row button{justify-self:start}
+}
+@media(max-width:620px){
+  .media-tabs{gap:4px}
+  .media-tabs button{white-space:normal;font-size:13px;min-height:44px;flex:1;padding:7px 5px}
+  .media-tabs svg{display:none}
+  .media-options,.media-row,.media-settings .draw-numbers{grid-template-columns:1fr}
+  .media-settings,.movie-editor,.movie-view{padding:13px}
+  .media-settings .secondary,.movie-editor .secondary,.movie-result .primary,.image-actions button{white-space:normal}
+  .movie-controls small{font-size:11px}
+  .movie-controls button{padding-inline:9px}
+  .movie-layout .draw-numbers{gap:9px}
+  .movie-layout .draw-numbers select{font-size:13px;padding-left:7px;padding-right:15px}
+  #mediaReview{padding:17px}
+  #drawPanel .draw-tabs button{flex-basis:42%}
+  .media-open,.media-download{white-space:normal}
+  .movie-editor .shot-tools{gap:4px}
+}
+@media(max-width:390px){
+  .movie-shot{grid-template-columns:minmax(0,1fr)}
+  .shot-tile{width:64px}
+}

@@ -137,6 +137,55 @@ const ImageFlow=(()=>{
       '7':{class_type:'PreviewImage',inputs:{images:['6',0]}}
     }).graph;
   }
+  // A fixed, separately validated native Wan 2.1 T2V recipe. A movie is
+  // always a temporary list of frames. This never expands the graph importer.
+  const videoSchema={
+    ModelSamplingSD3:[{model:'MODEL',shift:'cfg'},['MODEL'],'comfy_extras.nodes_model_advanced'],
+    EmptyHunyuanLatentVideo:[{width:'latent',height:'latent',length:'frames',batch_size:'single'},['LATENT'],'comfy_extras.nodes_hunyuan']
+  };
+  const videoSizes=[[832,480],[480,832],[640,640],[512,288],[288,512]];
+  const lengths=[17,33,49,65,81];
+  function wan(settings){
+    check(record(settings)&&Object.keys(settings).every(k=>
+      ['unet','clip','vae','positive','negative','seed','width','height','steps','length'].includes(k)),'image_graph');
+    const {unet,clip,vae,positive,negative='',seed,width,height,steps,length}=settings;
+    check([unet,clip,vae].every(safeFile),'image_model');
+    check(bounds.text(positive)&&positive.trim()&&bounds.text(negative),'image_prompt');
+    check(bounds.seed(seed),'image_seed');
+    check(int(steps,1,50),'image_value');
+    check(videoSizes.some(([w,h])=>width===w&&height===h)&&lengths.includes(length)&&width*height*length<=34000000,'image_size');
+    check(!privatePattern.test(JSON.stringify(settings)),'image_private');
+    const graph={
+      '1':{class_type:'UNETLoader',inputs:{unet_name:unet,weight_dtype:'default'}},
+      '2':{class_type:'ModelSamplingSD3',inputs:{model:['1',0],shift:8}},
+      '3':{class_type:'CLIPLoader',inputs:{clip_name:clip,type:'wan',device:'default'}},
+      '4':{class_type:'CLIPTextEncode',inputs:{clip:['3',0],text:positive}},
+      '5':{class_type:'CLIPTextEncode',inputs:{clip:['3',0],text:negative}},
+      '6':{class_type:'EmptyHunyuanLatentVideo',inputs:{width,height,length,batch_size:1}},
+      '7':{class_type:'KSampler',inputs:{model:['2',0],seed,steps,cfg:6,sampler_name:'uni_pc',scheduler:'simple',
+        positive:['4',0],negative:['5',0],latent_image:['6',0],denoise:1}},
+      '8':{class_type:'VAELoader',inputs:{vae_name:vae}},
+      '9':{class_type:'VAEDecode',inputs:{samples:['7',0],vae:['8',0]}},
+      '10':{class_type:'PreviewImage',inputs:{images:['9',0]}}
+    };
+    return {graph,outputs:['10'],video:{width,height,count:length,fps:16},
+      prompts:[{node:'4',polarity:'positive',text:positive},{node:'5',polarity:'negative',text:negative}],
+      models:[{node:'1',key:'unet_name',value:unet},{node:'3',key:'clip_name',value:clip},{node:'8',key:'vae_name',value:vae}],
+      samplers:[{node:'7',key:'seed',value:seed}],totalSteps:steps};
+  }
+  // One temporary output per scene. The actual returned pixels, not just
+  // the color strings, will be composited with local typography and motion.
+  function cards(colors,width,height){
+    check(Array.isArray(colors)&&colors.length>=1&&colors.length<=4&&colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)),'image_color');
+    check([[1280,720],[720,1280],[720,720]].some(([w,h])=>w===width&&h===height),'image_size');
+    const graph={};
+    colors.forEach((color,i)=>{
+      const n=String(i*2+1);
+      graph[n]={class_type:'EmptyImage',inputs:{width,height,batch_size:1,color:parseInt(color.slice(1),16)}};
+      graph[i*2+2]={class_type:'PreviewImage',inputs:{images:[n,0]}};
+    });
+    return normalize(graph);
+  }
   function palette(colors,width=1200,height=400){
     check(Array.isArray(colors)&&colors.length>=1&&colors.length<=8&&colors.every(x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x)),'image_color');
     check(int(width,64,2048)&&int(height,64,2048),'image_size');
@@ -179,6 +228,6 @@ const ImageFlow=(()=>{
     return {formats,fit,invert,background:parseInt(background.slice(1),16)};
   }
   const colorsFrom=text=>[...new Set((String(text).match(/#[0-9a-f]{6}(?![0-9a-f])/gi)||[]).map(s=>s.toUpperCase()))].slice(0,8);
-  return {schema,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
+  return {schema,videoSchema,videoSizes,lengths,wan,cards,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
 })();
 if(typeof module!=='undefined')module.exports=ImageFlow;

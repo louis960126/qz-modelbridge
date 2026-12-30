@@ -89,7 +89,7 @@ const scope=s=>providers[s.provider].scope;
 const metaName=id=>id==='compatible'?t.compatible:providers[id].name;
 const verName=v=>({responses:'Responses · v1',chat:'Chat Completions',ollama:'Ollama · /api'}[v]||v);
 const modelLabel=s=>s.provider==='claudeDesktop'?(lang==='zh'?'桌面版自選':'Choose in Desktop'):s.model||t.unconfigured;
-const slotName=(id,s=slots[id])=>id+' · '+appAccess.name(s.provider)+' / '+modelLabel(s);
+const slotName=(id,s=slots[id])=>id==='IMG'?'ComfyUI':id+' · '+appAccess.name(s.provider)+' / '+modelLabel(s);
 const activeIDs=()=>$('compare').checked?['A','B']:['A'];
 const ids=()=>Object.keys(slots).sort();
 const maxTokens=()=>{
@@ -180,7 +180,7 @@ function useLocale() {
   $('profiles').setAttribute('aria-label',t.profiles);$('profiles').title=t.profiles;
   $('reveal').setAttribute('aria-label',t.reveal);
   all('[data-copy]').forEach(b=>b.setAttribute('aria-label',t.copy+' '+b.dataset.copy));
-  $('templates').replaceChildren(new Option(t.template,''),...t.tplNames.map((s,i)=>new Option(s,String(i))));
+  $('templates').replaceChildren(new Option(t.template,''),...t.tplNames.map((s,i)=>new Option(s,String(i))),...studio.agent.templates().map(([id,s])=>new Option(s,id)));
   $('templates').setAttribute('aria-label',t.template);
   replaceSelect($('teamShape'),[['keep',t.shapeKeep],['merge',t.shapeMerge],['chain',t.shapeChain],['independent',t.shapeIndependent]],$('teamShape').value||'keep');
   replaceSelect($('resultView'),[['all',t.everyRole],['final',t.finalRoles],['issues',t.issuesOnly]],$('resultView').value||'all');
@@ -622,13 +622,13 @@ function requireApplied(){
 function showCapacity(levels){
   const total=team.length;
   const capacity=parallelLimit();
-  const peak=Math.max(1,...levels.map(level=>Math.min(capacity,level.filter(r=>slots[r.slot]?.provider!=='claudeDesktop').length)));
+  const peak=Math.max(1,...levels.map(level=>Math.min(capacity,level.filter(r=>r.slot!=='IMG'&&slots[r.slot]?.provider!=='claudeDesktop').length)));
   if($('roleCount').dataset.count!==String(total)){
     resetResize();
   }
   refreshResize();
   const s=tr(t.capacityText,{n:total,stages:levels.length,cap:capacity,peak});
-  $('capacityNote').textContent=s+(total>Flow.relayLimit?' '+t.relaySize:'');
+  $('capacityNote').textContent=s+(team.some(studio.agent.tool)?' '+(lang==='zh'?'ComfyUI 節點逐一核准，每個占一個名額。':'Each ComfyUI node takes one place and runs after approval.'):total>Flow.relayLimit?' '+t.relaySize:'');
   const values=team.map(n=>results.get(n.id)?.state);
   const done=values.filter(x=>x==='done').length,active=values.filter(x=>x==='running').length;
   const failed=values.filter(x=>['failed','stopped','truncated','blocked'].includes(x)).length;
@@ -647,7 +647,7 @@ $('jumpRole').onchange=()=>{
 $('resizeTeam').onclick=async()=>{
   if(busy||pending)return;
   const count=Number($('roleCount').value),mode=$('teamShape').value;
-  const pool=[...new Set(team.map(n=>n.slot))];
+  const pool=[...new Set(team.map(n=>n.slot).filter(k=>k!=='IMG'))];
   if(mode==='keep'&&count===team.length){$('teamShape').focus();return;}
   try{
     const next=Staffing.plan(count,mode,lang,team,pool);
@@ -689,7 +689,7 @@ $('allocationApply').onclick=async()=>{
   for(const {n} of changes)Flow.invalidate(next,results,n.id);
   team=next;flowPhase='';refreshTeam();$('distribute').focus();
 };
-function clearTeam() {results.clear();flowPhase='';renderTeamResults();renderOrg();}
+function clearTeam() {results.clear();flowPhase='';renderTeamResults();renderOrg();if($('editor').querySelector('.node-preview'))editRole();}
 function refreshTeam() {
   redrawConnections();
   renderTeamResults();
@@ -770,7 +770,13 @@ function renderOrg(){
       b.setAttribute('aria-pressed',String(selectedRole===node.id));b.dataset.role=node.id;
       const state=results.get(node.id)?.state || 'waiting';
       const s=slots[node.slot];
-      b.append(group('row spread',html('b',node.name),html('span',t.phases[state],'phase '+state)),
+      if(node.slot==='IMG'){
+        b.classList.add('media-node');
+        b.append(group('row spread',html('b',node.name),html('span',t.phases[state],'phase '+state)),
+          group('node-model',monitor.avatar('IMG','mini-avatar'),html('span',node.media.kind==='montage'?(lang==='zh'?'本機':'Local'):'ComfyUI','chip local'),
+            html('span',studio.agent.label(node.media.kind),'slot-text')));
+        if(state==='running')b.append(studio.agent.progress(node));
+      }else b.append(group('row spread',html('b',node.name),html('span',t.phases[state],'phase '+state)),
         group('node-model',monitor.avatar(node.slot,'mini-avatar'),html('span',node.slot,'chip '+scope(s)),
           html('span',appAccess.name(s.provider)+' / '+modelLabel(s),'slot-text')));
       if(node.parents.length)b.append(html('small','↑ '+node.parents.map(id=>preview.find(x=>x.id===id).name).join(' + ')));
@@ -780,7 +786,7 @@ function renderOrg(){
     org.append(row);
   }
   if(top&&team.length>8)org.scrollTop=top;
-  $('addRole').disabled=team.length>=Flow.maxRoles;
+  $('addRole').disabled=$('addComfy').disabled=team.length>=Flow.maxRoles;
   queueLines();
 }
 function editRole(){
@@ -788,13 +794,26 @@ function editRole(){
   if(!n)return;
   const box=$('editor');box.replaceChildren();
   const name=inp(n.name);name.id='roleName';name.maxLength=50;
-  const linked=select(ids().map(id=>[id,slotName(id)]),n.slot,t.connect);linked.id='roleSlot';
+  const linked=select([...ids().map(id=>[id,slotName(id)]),['IMG',lang==='zh'?'ComfyUI · 本機工具':'ComfyUI · Local tool']],n.slot,t.connect);linked.id='roleSlot';
   const duty=html('textarea');duty.value=n.duty;duty.rows=3;duty.maxLength=4000;duty.id='duty';duty.autocomplete='off';
   function modified(){
+    box.querySelector('.node-preview')?.remove();
     Flow.invalidate(team,results,n.id);flowPhase='';renderOrg();renderTeamResults();
   }
   name.oninput=()=>{n.name=name.value;modified();};
-  linked.onchange=()=>{n.slot=linked.value;modified();};
+  linked.onchange=async()=>{
+    if(n.slot==='IMG'&&!await confirmAction(t.connect,lang==='zh'?'改為文字角色會移除這個節點的 ComfyUI 設定。':'Switching to a text role removes this node’s ComfyUI settings.')){
+      linked.value='IMG';return;
+    }
+    if(linked.value==='IMG'&&n.duty.trim()&&!await confirmAction(t.connect,lang==='zh'?'改為 ComfyUI 節點會清除這個文字角色的職責。':'Changing to a ComfyUI node clears this role’s text instructions.')){
+      linked.value=n.slot;return;
+    }
+    const wasTool=n.slot==='IMG';n.slot=linked.value;
+    if(n.slot==='IMG'){
+      n.media=studio.agent.settings();n.duty=lang==='zh'?'核准後製作並交付。':'Render after approval.';
+    }else{delete n.media;if(wasTool)n.duty='';}
+    modified();editRole();
+  };
   duty.oninput=()=>{n.duty=duty.value;modified();};
   const remove=button(t.removeRole,'text red',()=>{
     if(team.length===1)return;
@@ -808,7 +827,10 @@ function editRole(){
     $('teamConnections').open=true;
     $('provider-'+n.slot).focus();$('provider-'+n.slot).scrollIntoView({block:'center'});
   },'tune');
-  box.append(group('role-fields',field(t.roleName,name),field(t.connect,linked),group('row role-actions',setup,remove)),field(t.duty,duty));
+  setup.hidden=n.slot==='IMG';
+  box.append(group('role-fields',field(t.roleName,name),field(t.connect,linked),group('row role-actions',setup,remove)));
+  if(n.slot==='IMG')studio.agent.editor(box,n,modified);
+  else box.append(field(t.duty,duty));
   const options=group('row parents',html('b',t.parents));
   for(const x of team.slice(0,team.indexOf(n))) {
     const l=html('label',null,'check');const c=inp(null,'checkbox');
@@ -859,6 +881,10 @@ $('resultIndex').onchange=()=>{
 function billableGroups(nodes){
   const kinds=new Map();
   for(const n of nodes){
+    if(n.slot==='IMG'){
+      const kind=n.media.kind==='montage'?(lang==='zh'?'本機剪輯':'Local editing'):(lang==='zh'?'ComfyUI 本機工作':'Local ComfyUI job');
+      const row=kinds.get(kind)||{kind,count:0,cloud:false};row.count++;kinds.set(kind,row);continue;
+    }
     const s=slots[n.slot],kind=appAccess.billing(s.provider);
     const row=kinds.get(kind)||{kind,count:0,cloud:scope(s)==='cloud'};
     row.count++;kinds.set(kind,row);
@@ -868,21 +894,28 @@ function billableGroups(nodes){
 function renderTeamResults() {
   if(ended())return;
   const panel=$('teamResults');panel.replaceChildren();
-  const count=team.length;
+  const count=team.filter(n=>n.slot!=='IMG').length;
   const max=$('agentMax').value;
   const useApp=team.some(n=>appAccess.isSlot(n.slot));
   appAccess.teamNote(useApp);
+  if(team.some(studio.agent.tool))$('teamBridge').hidden=true;
+  if(!count)$('agentApps').hidden=true;
   document.querySelector('label[for=agentMax] span').textContent=useApp?appAccess.length():t.max;
-  $('teamUsage').textContent=useApp?appAccess.workHint():tr(t.reqCount,{n:count,limit:max});
+  $('teamUsage').textContent=useApp?appAccess.workHint():count?tr(t.reqCount,{n:count,limit:max}):
+    (lang==='zh'?'只執行本機 ComfyUI，不用文字 API。':'Local ComfyUI only. No text API.');
+  document.querySelector('label[for=agentMax]').hidden=!count;
+  $('task').placeholder=team.length===1&&team[0].slot==='IMG'&&team[0].media.kind==='cards'
+    ?(lang==='zh'?'每行一張文字卡，最多四行，例如\n#1852AC 一起看海\n#17695A 留住夏天':'One title per line, up to four, e.g.\n#1852AC First light\n#17695A Ocean air'):t.promptHint;
   const budget=billableGroups(team);
   $('teamBudget').replaceChildren(html('span',t.assignedBudget,'caption'),...budget.map(g=>html('span',g.label,'badge '+(g.cloud?'warning':'gray'))));
-  $('teamStatus').textContent=(t.phases[flowPhase]||'');
+  const issue=flowPhase==='partial'&&team.map(n=>({n,r:results.get(n.id)})).find(x=>x.r?.state==='failed'&&x.r.error);
+  $('teamStatus').textContent=issue?issue.n.name+' · '+message({code:issue.r.error}):(t.phases[flowPhase]||'');
   $('runTeam').textContent=busy?.type==='agents'?t.stop:results.size&&team.some(n=>results.get(n.id)?.state!=='done')?t.resume:t.runTeam;
   for (const node of team) {
     const r=results.get(node.id);
     if(!r)continue;
     const title=group('row spread',html('strong',node.name),html('span',t.phases[r.state],'phase '+r.state));
-    const card=group('card area role-output',title,html('p',slotName(node.slot),'caption'));
+    const card=group('card area role-output',title,html('p',node.slot==='IMG'?studio.agent.tag(node):slotName(node.slot),'caption'));
     card.dataset.result=node.id;card.tabIndex=-1;
     if(r.reportedModel&&r.reportedModel!==slots[node.slot].model)card.append(html('p',t.reported+' · '+r.reportedModel,'caption model-label'));
     if(r.error)card.append(html('p',message({code:r.error}),'warning-message'));
@@ -891,7 +924,8 @@ function renderTeamResults() {
     const actions=group('row');
     if(r.usage)actions.append(html('span',r.ms+' ms · '+t.usage+' '+(r.usage.input??'—')+' / '+(r.usage.output??'—'),'caption'));
     if(r.text) actions.append(button(t.copy,'text',()=>copy(r.text),'copy'));
-    if(r.state==='done'&&r.text)actions.append(studio.transfer(r.text,node.name));
+    if(node.slot==='IMG')studio.agent.actions(node,r,actions);
+    else if(r.state==='done'&&r.text)actions.append(studio.transfer(r.text,node.name));
     if(!busy&&['done','failed','truncated','stopped'].includes(r.state)) {
       actions.append(button(t.retry,'text',async()=>{
         if(!await confirmAction(t.retry,t.retryHint))return;
@@ -915,6 +949,10 @@ async function runTeam(rerun) {
   else if(nodes.every(x=>working.get(x.id)?.state==='done'))working.clear();
   const plan=nodes.filter(r=>working.get(r.id)?.state!=='done');
   for(const node of plan) {
+    if(node.slot==='IMG'){
+      try{studio.agent.checkNode(node);}catch(e){selectedRole=node.id;renderOrg();editRole();$('editor').scrollIntoView({block:'center'});toast(node.name+' · '+message(e));return;}
+      continue;
+    }
     try {valid(slots[node.slot]);}
     catch(e){
       $('teamConnections').open=true;
@@ -922,32 +960,50 @@ async function runTeam(rerun) {
       toast(node.name+' · '+message(e));return;
     }
   }
-  const max=Number($('agentMax').value);
+  const max=team.some(n=>n.slot!=='IMG')?Number($('agentMax').value):1024;
   if(!Number.isInteger(max)||max<16||max>4096)return toast(t.errors.limit);
   const concurrency=parallelLimit();
   const groups=billableGroups(plan),paid=groups.reduce((n,g)=>n+(g.cloud?g.count:0),0);
+  const destination=n=>n.slot==='IMG'?studio.agent.tag(n):target(slots[n.slot]);
   const lines=[tr(t.runSummary,{n:plan.length})+' · '+groups.map(x=>x.label).join(' · '),tr(t.parallelHint,{n:concurrency}),
-    ...(paid?[tr(t.outputBudget,{n:paid*max})]:[]),'',...plan.map(n=>n.name+' → '+target(slots[n.slot]))];
+    ...(paid?[tr(t.outputBudget,{n:paid*max})]:[]),'',...plan.map(n=>n.name+' → '+destination(n))];
   const retained=plan.flatMap(n=>{
     const sources=n.parents.filter(id=>working.get(id)?.state==='done').map(id=>nodes.find(x=>x.id===id).name);
-    return sources.length?[sources.join(', ')+' → '+n.name+' · '+target(slots[n.slot])]:[];
+    return sources.length?[sources.join(', ')+' → '+n.name+' · '+destination(n)]:[];
   });
   if(retained.length)lines.push('',t.retained,...retained);
   const useApp=plan.some(n=>appAccess.isSlot(n.slot));
-  if(!await appAccess.mixed([...plan.map(n=>n.slot),...nodes.map(n=>n.slot).filter(appAccess.isSlot)]))return;
-  if(!await confirmAction(t.teamConfirm,(useApp?appAccess.nativeNotice(plan.length):tr(t.teamNotice,{n:plan.length,limit:max}))+'\n\n'+lines.join('\n'),plan.map(n=>n.slot)))return;
+  const textPlan=plan.filter(n=>n.slot!=='IMG').map(n=>n.slot);
+  if(plan.some(studio.agent.tool))lines.push('',studio.agent.notice());
+  if(!await appAccess.mixed([...textPlan,...nodes.map(n=>n.slot).filter(appAccess.isSlot)]))return;
+  const notice=!textPlan.length?'':(useApp?appAccess.nativeNotice(textPlan.length):tr(t.teamNotice,{n:textPlan.length,limit:max}))+'\n\n';
+  if(!await confirmAction(t.teamConfirm,notice+lines.join('\n'),textPlan))return;
   const controller=new AbortController();
   busy={type:'agents',controller};results=working;flowPhase='running';$('resultView').value='all';
+  $('editor').querySelector('.node-preview')?.remove();
   const changed=()=>{renderOrg();renderTeamResults();};
   try {
+    if(plan.some(studio.agent.tool)){
+      changed();
+      try{await studio.agent.preflight(plan,controller.signal);}
+      catch(e){
+        flowPhase=controller.signal.aborted?'stopped':'partial';
+        if(e.role&&!controller.signal.aborted){
+          results.set(e.role,{state:'failed',error:e.code});
+          selectedRole=e.role;editRole();
+        }
+        toast(message(e));return;
+      }
+    }
     flowPhase=await Flow.execute({
       nodes,task,results,signal:controller.signal,pause:$('pause').checked,changed,concurrency,
-      manual:n=>slots[n.slot].provider==='claudeDesktop',
+      manual:n=>slots[n.slot]?.provider==='claudeDesktop',
+      mediaCall:studio.agent.run,
       call:(n,messages,signal)=>monitor.generate(n.slot,nodes.findIndex(x=>x.id===n.id)+1,
         {config:config(slots[n.slot]),messages,max_tokens:max,stream:false},signal)
     });
   }catch{flowPhase='partial';}
-  finally{busy=null;changed();lock();}
+  finally{busy=null;changed();if(current==='agents'&&team.find(n=>n.id===selectedRole)?.slot==='IMG')editRole();lock();}
 }
 $('runTeam').onclick=()=>runTeam();
 $('resetTeam').onclick=clearTeam;
@@ -956,7 +1012,19 @@ $('agentMax').oninput=()=>{clearTeam();};
 $('templates').onchange=async e=>{
   const n=e.target.value;e.target.value='';
   if(n===''||!await confirmAction(t.template,t.templateReplace))return;
-  team=fromTemplate(Number(n));selectedRole='n1';results.clear();flowPhase='';resetResize();refreshTeam();
+  const media=n.startsWith('comfy-');
+  team=media?studio.agent.preset(n):fromTemplate(Number(n));
+  if(n==='3')team.push(studio.agent.make('n4',[team.at(-1).id],'palette'));
+  selectedRole=media?team.at(-1).id:'n1';results.clear();flowPhase='';resetResize();refreshTeam();
+  if(media){$('teamConnections').open=team.some(n=>n.slot!=='IMG');$('editor').scrollIntoView({block:'center'});}
+};
+$('addComfy').onclick=()=>{
+  if(team.length>=Flow.maxRoles||busy||pending)return;
+  const id=Array.from({length:Flow.maxRoles},(_,i)=>'n'+(i+1)).find(key=>!team.some(n=>n.id===key));
+  const parent=team.find(x=>x.id===selectedRole)||team.at(-1);
+  team.push(studio.agent.make(id,[parent.id]));
+  selectedRole=id;flowPhase='';refreshTeam();
+  $('mediaKind').focus({preventScroll:true});$('editor').scrollIntoView({block:'center'});
 };
 $('addRole').onclick=()=>{
   if(team.length>=Flow.maxRoles)return;
@@ -974,8 +1042,9 @@ $('saveFlow').onclick=async()=>{
   if(!requireApplied())return;
   try{
     const text=Flow.save(team,slots,{max_tokens:Number($('agentMax').value),pause:$('pause').checked,concurrency:parallelLimit()});
-    Flow.load(text,providers);
-    if(await confirmAction(t.saveFlow,t.flowSafe))save('modelbridge-flow.json',text,'application/json');
+    Flow.load(text,providers,{interactive:true});
+    const extra=team.some(studio.agent.tool)?(lang==='zh'?'\n\n也會存入本機連接埠、模型檔名及匯入圖片流程裡的提示詞。分享前請確認內容。':'\n\nIncludes local ports, model filenames and prompts in imported image graphs. Inspect before sharing.'):'';
+    if(await confirmAction(t.saveFlow,t.flowSafe+extra))save('modelbridge-flow.json',text,'application/json');
   }catch(e){toast(e.message==='private'?t.flowPrivate:t.invalidFlow);}
 };
 async function replaceConnections(restored){
@@ -983,7 +1052,7 @@ async function replaceConnections(restored){
   slots={A:blank('ollama'),B:blank('lmstudio')};
   for(const [id,s] of Object.entries(restored.slots))slots[id]={...blank(s.provider),...s};
   for(const id of ids().filter(appAccess.isSlot))appAccess.sync(id);
-  for(const node of restored.nodes||team)if(!slots[node.slot])slots[node.slot]=blank('ollama');
+  for(const node of restored.nodes||team)if(node.slot!=='IMG'&&!slots[node.slot])slots[node.slot]=blank('ollama');
   results.clear();responses={};flowPhase='';
   $('task').value='';$('system').value='';$('prompt').value='';
   $('detected').replaceChildren();$('detected').hidden=true;
@@ -1077,7 +1146,7 @@ $('flowFile').onchange=async()=>{
   if(!f)return;
   try{
     if(f.size>Flow.maxFile)throw error('large');
-    const restored=Flow.load(await f.text(),providers);
+    const restored=Flow.load(await f.text(),providers,{interactive:true});
     if(busy||pending||!await confirmAction(t.openFlow,t.flowReplace+'\n'+t.importClear))return;
     await replaceConnections(restored);team=restored.nodes;
     $('agentMax').value=String(restored.settings.max_tokens);$('pause').checked=restored.settings.pause;
@@ -1093,9 +1162,9 @@ function replaceSelect(box,entries,wanted) {
 }
 function renderBridge(preselect) {
   const active=bridge.enabled;
-  const teamGuarded=team.some(n=>guarded(slots[n.slot]));
+  const teamGuarded=team.some(n=>n.slot==='IMG'||guarded(slots[n.slot]));
   const choices=ids().filter(id=>!appAccess.isSlot(id)).map(id=>[id,slotName(id)]);
-  if(team.length<=Flow.relayLimit&&!team.some(n=>appAccess.isSlot(n.slot)))choices.push(['team',t.teamSource+' · qz-team']);
+  if(team.length<=Flow.relayLimit&&!team.some(n=>n.slot==='IMG'||appAccess.isSlot(n.slot)))choices.push(['team',t.teamSource+' · qz-team']);
   replaceSelect($('bridgeFrom'),choices,preselect||$('bridgeFrom').value||'A');
   const teamMode=(active?bridge.provider:$('bridgeFrom').value)==='team';
   const selection=slots[$('bridgeFrom').value];
@@ -1149,6 +1218,7 @@ $('reloadStatus').onclick=updateBridge;
 $('bridgeFrom').onchange=()=>renderBridge();
 $('teamBridge').onclick=()=>{
   if(!requireApplied())return;
+  if(team.some(studio.agent.tool))return toast(t.errors.media_interactive);
   if(team.length>Flow.relayLimit)return toast(t.relaySize);
   showPage('relay','team');
 };
@@ -1158,6 +1228,7 @@ $('enable').onclick=async()=>{
     const options={confirm:true};
     let notice;
     if(chosen==='team'){
+      if(team.some(studio.agent.tool))throw error('media_interactive');
       let nodes;
       try{nodes=Flow.validate(team);}catch{throw error('invalid_flow');}
       if($('pause').checked)throw error('team_pause');
@@ -1400,6 +1471,7 @@ function showPage(page,preselect) {
   if(!['lab','applications','agents','comfy','monitor','relay','code','versions','help'].includes(page)||pending||
     (busy&&page!=='monitor'&&page!==busy.type))return;
   if(current==='agents')$('editor').replaceChildren();
+  if(current==='comfy')studio.leave();
   current=page;
   all('.wrap>section').forEach(section=>section.hidden=section.id!==page);
   all('nav button').forEach(b=>b.dataset.page===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
