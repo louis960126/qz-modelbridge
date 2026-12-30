@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [繁體中文教學](quickstart.zh-TW.md) · [Provider maintenance](maintenance.md)
 
-Use this guide for local models and API-key workflows. Native clients require an interactive review. [Set up app access](apps.md) or [connect ComfyUI](comfy.md) in the workbench.
+Use this guide for text-only local models and API-key workflows. Native clients and media nodes require interactive review. [Set up app access](apps.md) or [connect ComfyUI](comfy.md) in the workbench.
 
 A team is a list of roles in dependency order. Each role contains instructions, a connection letter and the earlier roles it can read. Each model receives the complete task. Only the selected parents' text accompanies it. If your last role uses a cloud service, those inputs leave the machine even when both parents are local.
 
@@ -28,6 +28,8 @@ The team editor and CLI support 1–32 roles, up to eight connections and 1–8 
 Filter by final results or all roles and choose **Save completed results**. Check the listed roles before saving a text file. Only completed results in the selected view are included. The file contains role names and replies, which may repeat private inputs. When resuming work, review the destinations that receive existing answers.
 
 **Save the right file.** Connections saves A–H plus workbench settings. **Export flow** saves only connections used by the roles, together with names, instructions, edges, token limit, concurrency and pause setting. The file limit is 1 MiB. Both formats omit key fields, questions and replies. Inspect names, role instructions, ports and IDs before sharing. Import stops this tab's bridge, clears keys and inputs, and never starts a run.
+
+The workbench writes `qz-flow/1` for text-only teams. Adding a media node produces `qz-flow/2` with an `IMG` role and its settings. These files require the interactive 0.4.0 editor. Imported image workflows can contain prompts and model filenames. Inspect them even when the task field is empty. A later text role receives only a written summary of each selected media result.
 
 ## Give an existing client one endpoint
 
