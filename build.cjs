@@ -19,7 +19,7 @@ const lines=[
   "  throw new Error('Missing bundled module');",
   '}'
 ];
-lines.push("modules['../web/flow.js'] = ((module)=>{",source('web/flow.js'),'return module.exports;', '})({exports:{}});');
+lines.push("modules['../web/flow.js'] = ((module,require)=>{",source('web/flow.js'),'return module.exports;', "})({exports:{}},id=>local('../web/'+id.slice(2)));");
 lines.push("modules['../web/image-flow.js'] = ((module)=>{",source('web/image-flow.js'),'return module.exports;', '})({exports:{}});');
 for (const mod of modules) {
   lines.push("modules['./"+mod+".cjs'] = ((module,require)=>{", source('lib/'+mod+'.cjs'),
@@ -29,7 +29,7 @@ lines.push("modules['./lib/server.cjs']=modules['./server.cjs'];",
   "modules['./lib/runner.cjs']=modules['./runner.cjs'];",
   '((require)=>{',source('app.cjs').replace(/^#!.*\n/,''),'})(local);');
 fs.writeFileSync(path.join(output,'main.cjs'),lines.join('\n'));
-const assets=Object.fromEntries(['index.html','style.css','app.js','language.js','flow.js','staffing.js','updates.js','monitor.js','monitor.css','applications.js','applications.css','comfy.js','image-flow.js','comfy.css','mark.svg'].map(f=>[f,'web/'+f]));
+const assets=Object.fromEntries(['index.html','style.css','app.js','language.js','flow.js','staffing.js','updates.js','monitor.js','monitor.css','applications.js','applications.css','comfy.js','image-flow.js','comfy.css','movie.css','movie.js','video-codec.js','media-agent.js','mark.svg'].map(f=>[f,'web/'+f]));
 const config={main:'dist/main.cjs', output:path.relative(root,target).replaceAll('\\','/'),
   execArgvExtension:'none', disableExperimentalSEAWarning:true,
   useCodeCache:false, useSnapshot:false, assets};

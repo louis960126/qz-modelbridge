@@ -1,14 +1,14 @@
 # QZ ModelBridge
 
-[Download for Windows x64](https://github.com/louis960126/qz-modelbridge/releases/tag/v0.3.0) · [Three-agent walkthrough](https://chichigame.cc/app-modelbridge.html) · [MIT](LICENSE) · [Service terms](THIRD_PARTY.md)
+[Latest public Windows build](https://github.com/louis960126/qz-modelbridge/releases/latest) · [Website walkthrough](https://chichigame.cc/app-modelbridge.html) · [MIT](LICENSE) · [Service terms](THIRD_PARTY.md)
 
-[繁體中文](README.zh-TW.md) · [App access](docs/apps.md) · [ComfyUI](docs/comfy.md) · [API and CLI](docs/workflows.md) · [Privacy](SECURITY.md)
+[繁體中文](README.zh-TW.md) · [App access](docs/apps.md) · [Images & video](docs/comfy.md) · [API and CLI](docs/workflows.md) · [Privacy](SECURITY.md)
 
-**Give two models the same brief, review their work and let a third model combine it.** Open the approved result in a local ComfyUI workflow or save the team's work as plain text.
+**Give an agent a brief, review the copy and let a ComfyUI node turn it into a short video.** You can also assign two image jobs and pass the completed pictures to a local editing node. Pick the inputs and see the output at every step.
 
-QZ ModelBridge runs on your machine. Pick a model for each role, check who will receive each answer and track progress in a desktop widget. You can use a single account for multiple roles. No ModelBridge account, bundled models or embedded provider keys.
+These instructions cover **0.4.0**. Check the version in the top left. Multiple roles can share an account. No ModelBridge registration is required. Bring your own models, provider accounts or API keys.
 
-![A two-branch workflow in the agent editor. Each branch has its own connection and passes its result to the final role.](docs/img/team.png)
+![Two ComfyUI nodes feed a local video editor in the agent workflow.](docs/img/node.png)
 
 ## Start with what you have
 
@@ -24,7 +24,8 @@ node app.cjs
 | --- | --- |
 | Codex with ChatGPT or Antigravity with Google | On Windows, go to **App access** → **Check connection**. Check your plan, choose a model, then select **Team of three**. [Review a real handoff](docs/apps.md) |
 | Claude Desktop on Free | Use the manual role. Copy an assignment into Claude, paste its reply back and approve it. All Claude.ai plans use this manual path. For automation, choose the separately billed Anthropic API. [See provider requirements](docs/apps.md) |
-| ComfyUI on this computer | Start it, open **ComfyUI**, check the port and render a [five-color palette](examples/brand-palette.api.json) with built-in nodes. No image weights or API key required. [Make a PNG](docs/comfy.md) |
+| Photos, titles or a voice recording | Open **Images & video → Photo video**. Export an MP4 or WebM directly in your browser. No models required. |
+| Local ComfyUI | Start the server, open **Agent team → Add ComfyUI node** or import [two images into a video](examples/comfy-montage.en.json). [See all steps](docs/comfy.md) |
 | Ollama or LM Studio | Start the local server, click **Detect local servers** and select a text model. Use **Local OpenAI-compatible** for other loopback servers. |
 | A provider API key | Choose the API and model ID. Review billing before sending. Try [two branches and a final review](examples/openai-team.en.json) or export a Python or Node.js starter client. |
 
@@ -32,24 +33,24 @@ node app.cjs
 
 Use `Local-only.cmd` or `node app.cjs --offline` for local models and ComfyUI. This disables app connections, public updates and direct cloud calls in ModelBridge. Other software can still access the network.
 
-## Make a brand palette with three agents
+## Make a nine-second video from three lines
 
-1. In **App access**, check your installed Codex client, confirm the billing label and select a model. In **Agent team** → **Import flow**, open [codex-palette.en.json](examples/codex-palette.en.json). The template has no credentials and keeps the model field empty until you connect. Import replaces connections, tasks and results, so save your work first.
-2. Enter a short brief. Try “Design a booking page for a bicycle rental shop. It must work in bright sunlight. Make a low-availability warning easy to spot.” Review all three destinations and run the team.
-3. Review the color proposal and readability review separately. Declining blocks the dependent editor. Resume to run only the unfinished work. The editor returns five HEX colors.
-4. Choose **Open in ComfyUI** on the approved final reply. Review the swatches and click **Review and queue**. Check the preview and download the PNG. Sending text to the image editor alone never queues an image.
+1. Start ComfyUI on the same machine. In **Agent team → Import flow**, open [codex-video.en.json](examples/codex-video.en.json). Save any work you need first. Import replaces existing connections, tasks and results.
+2. In **App access**, check your Codex sign-in, billing source and model. Back in the workflow, select the video node and match the local port to your ComfyUI server. The example uses `8188`.
+3. Try “Write three short lines for a coastal bike ride. Cover meeting up, setting off and reaching the sea.” Run the team and approve the copy. Review the three lines again in the node, edit as needed, and choose **Approve and queue**. Each line gets three seconds.
+4. Select the finished video node to play or download the portrait MP4. Use **Edit cards & narration** to add a voice track or change the timing. Download before leaving the page.
 
-Prefer another model? Set up your text connections, then choose **ComfyUI → Color palette → Set up palette team**. You can also enter your own colors directly.
+**No text model?** With ComfyUI you can import [the card-only workflow](examples/comfy-cards.en.json) and enter three lines yourself. To work entirely in the browser, open **Photo video**, type a line per scene, click **Add title cards**, then **Export video**. [See file formats, video models and limits](docs/comfy.md).
 
-![Five colors rendered by a local ComfyUI server with built-in nodes.](docs/img/comfy.png)
+![Edit the order, timing, captions and aspect ratio before saving the movie.](docs/img/movie.png)
 
 ## Control each handoff
 
-- Create **1–32 roles** on up to **8 connections**. Choose **1–8 concurrent roles**, default 3. Dependencies, service limits and hardware can reduce throughput. Manual roles run one at a time after automatic work in each stage.
-- Each role receives the full task, its instructions and selected parent replies. A cloud role can receive text from a local role. The assembled input limit is 64 KiB per call.
+- Build a team of **1–32 roles**, including media nodes. Text roles can share **8 connections**. Choose **1–8 concurrent roles**, default 3. Dependencies, hardware and service limits can reduce throughput. Manual and media reviews run one at a time.
+- Each text role receives the full task, its instructions and selected parent results. A cloud role can receive text from a local role. Media results reach text roles as summaries only. The assembled text limit is 64 KiB per call.
 - Check the **Subscription**, **Free plan**, **Metered API key** or unverified label. App plans can have limits or paid overages. Mixed runs need extra confirmation. There is no automatic fallback to a paid API key.
 - Native clients require interactive text approval. Codex offers a narrowly scoped text submission tool. Codex app-server sign-in is for local, open-source use and cannot be used in a commercial or hosted service. Antigravity and the Copilot CLI preview have their own controls. [Read limitations and sign-in steps](docs/apps.md).
-- Filter by final output or issues. **Save completed results** writes visible completed replies and role names to a text file. **Export flow** saves the reusable setup and leaves out task, keys and replies.
+- **Save completed results** exports text. Download images as PNG, JPG or WebP and videos as MP4 or WebM separately. **Export flow** omits task fields, credentials and replies. It preserves role instructions and imported image graphs. Check prompts and model filenames before sharing.
 
 ![Windows app checks and billing labels before connecting.](docs/img/apps.png)
 
@@ -84,7 +85,7 @@ Use **Usage** to review calls, available token counts, handoff decisions and ela
 
 ![A prior 0.2.0 OpenAI Responses run with two parallel calls followed by one synthesis.](docs/img/monitor.png)
 
-**Test scope** — In development, signed-in Codex and Antigravity clients completed text assignments with approval. Claude Desktop's manual path was exercised with controlled replies. Copilot CLI has not been verified with an authenticated account. Local ComfyUI 0.50.0 produced palettes and resizes. Checkpoint inference remains unverified. The 32-role concurrency check used a local HTTP fixture. The OpenAI API screenshot above is from a separate 0.2.0 check.
+**Test scope** — A signed-in Codex client supplied three lines in 0.4.0. After review, ComfyUI 0.50.0 rendered the backgrounds and the browser encoded a nine-second portrait MP4. Tests also covered a two-image handoff, narration, MP4, WebM and all three image downloads. Wan 2.1 checks covered request validation, a controlled frame batch and encoding. Video and image weight inference remains unverified. Antigravity previously completed a signed-in assignment. Claude Desktop used controlled manual replies. Copilot CLI has no authenticated check yet. The 32-role test used a local HTTP fixture.
 
 **Updates** — Public checks are opt-in. When enabled, checks run on use after seven days. Public metadata and account model lists have separate controls. Your selected model IDs stay pinned. Providers can retarget aliases. New protocols require a reviewed software change.
 

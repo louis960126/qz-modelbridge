@@ -12,6 +12,7 @@ QZ ModelBridge is a single-user local tool. Run it on a trusted computer. It doe
 | Connect a Windows app | The original CLI checks its login, billing method, available models and any reported quota with its own service. It can keep its own history and diagnostics. |
 | Approve a handoff | The calling provider may already have processed the task. Approval lets the workbench release the reviewed text to the result view and the chosen downstream roles. |
 | ComfyUI | A trusted loopback server receives a reviewed graph or a freshly encoded image on confirmation. The server and its plugins can access network and disk. |
+| Local movie editor | Selected photos, titles and narration are decoded in this tab. Media previews use local object URLs. Save output before reloading. |
 | Use a local model server | ModelBridge sends the request to loopback. The server can forward it elsewhere according to its configuration. |
 
 The UI uses a loopback server, per-page capability, origin and host checks. Cloud destinations are fixed in the source. User-configured local targets use numeric ports on `127.0.0.1` only. Trusted loopback software is required. Keys are held in memory for the current tab and, if enabled, its bridge session. The app does not intentionally log prompts or API keys. Browser extensions, clipboard history, password managers, terminal capture, crash dumps and provider retention are outside its control.
@@ -31,13 +32,17 @@ Session storage keeps the boolean choice across same-tab reloads when available.
 - Concurrent work can use a short-lived, tab-bound result queue. After two minutes without polling, outstanding queue entries expire. No automatic retry is sent. Stopping a local request cannot retract a task already received by the provider or refund quota.
 - Built-in account routes cannot issue an API endpoint, export sign-in material, generate a client for an app session or run through the flow CLI. API-key requests are separate. A subscription label describes the detected account. It does not guarantee unlimited or zero-cost usage. Review overage and credit settings at the provider.
 
-## Local ComfyUI
+## Local ComfyUI and video
 
 Only connect to software you trust. An imported workflow is parsed as a restricted graph. Custom and hosted API nodes, file readers and arbitrary paths are rejected. The server can still substitute implementations or retain files. ModelBridge does not install or update checkpoints, plugins or clients.
 
 For resizing, the browser decodes the selected image, scales large sources and encodes a new PNG. Only a confirmed upload can be used by the fixed resize graph. The file loader is limited to the newly returned temporary image reference. Downloads omit PNG metadata chunks, but visible text, faces or other private details can remain in the pixels. An exported graph may include prompt text and model names.
 
 Preview files, uploaded sources, job history and optional saved output can remain on the ComfyUI machine. Clear them there if needed. Removing a queued job addresses that specific ID only. Closing this program does not cancel an accepted render or clear ComfyUI's history. Check the original queue after a timeout before submitting again.
+
+Media nodes require an interactive review of their destination, prompts and settings. A title-card job sends colors and sizes to ComfyUI and renders the lettering locally. A Wan job sends the prompt and model settings and retrieves bounded temporary image frames. A sequence editor takes selected image results in order. Only text summaries of media are included in subsequent text calls. Those summaries, the task and any other selected text may go to a cloud role.
+
+The media team format `qz-flow/2` is for the interactive editor only. The exported file can contain model filenames and every prompt in an imported graph. Review those fields and any visible content before sharing. A downloaded clip or image can contain identifying information even after metadata removal.
 
 ## Usage and desktop display
 

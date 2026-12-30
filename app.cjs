@@ -6,7 +6,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 const sea = require('node:sea');
 const {runHost} = require('./lib/server.cjs');
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 
 function readAsset(name) {
   return sea.isSea() ? sea.getAsset(name,'utf8') : fs.readFileSync(path.join(__dirname,'web',name),'utf8');
@@ -16,7 +16,7 @@ function openBrowser(url) {
     [path.join(process.env.SystemRoot || 'C:\\Windows','System32','rundll32.exe'),['url.dll,FileProtocolHandler',url]] :
     process.platform === 'darwin' ? ['open',[url]] : ['xdg-open',[url]];
   const child=spawn(file,args,{shell:false,windowsHide:true,stdio:'ignore',detached:true});
-  child.once('error',()=>console.log('Open the local URL above in your browser.'));
+  child.once('error',()=>console.log('Open the local URL above in your browser. 請在瀏覽器開啟上方的本機網址。'));
   child.unref();
 }
 async function main() {
@@ -27,14 +27,17 @@ async function main() {
     '  --no-open      Print the URL without opening your default browser.',
     '  --port 8765    Choose a port (1024–65535). Default 17852, random if busy.',
     '  --offline      Block app access, public checks and direct cloud calls.',
-    '  --flow FILE    Review a saved local or API-key team offline. App roles need the UI.',
+    '  --flow FILE    Review a saved local or API-key team offline. App and ComfyUI nodes require the interactive UI.',
     '  --task FILE --run    Execute that flow. Use --task - to read standard input.',
     '  --json         Output the review or individual role results as JSON.',
     '  --tokens N     Override the saved per-role output limit (16–4096).',
     '  --parallel N   Set the maximum simultaneous roles (1–8, default 3).',
     '  --all-stages   Explicitly skip saved review pauses during a CLI run.',
     '  --version      Print the local build version.',
-    '  --help         Show this help.'
+    '  --help         Show this help.',
+    '  --offline      封鎖原廠帳號連線、公開資料更新與直接呼叫雲端 API。',
+    '  --flow FILE    僅檢查文字模型流程。訂閱版與 ComfyUI 節點請使用圖形介面。',
+    '  --task FILE --run    執行文字流程，雲端服務可能收費。'
   ].join('\n'));
   if(args.includes('--flow')){
     process.exitCode=await require('./lib/runner.cjs').run(args);
@@ -58,12 +61,12 @@ async function main() {
   process.once('SIGINT',shutdown);
   process.once('SIGTERM',shutdown);
   console.log('QZ ModelBridge '+VERSION+'   ·   '+origin+'/');
-  console.log('Keep this window open. To quit, use Exit in the app or press Ctrl+C.');
+  console.log('請保持這個視窗開啟。要結束時，請在工作台按「結束程式」或按 Ctrl+C。\nKeep this window open. To quit, use Exit in the app or press Ctrl+C.');
   if (launch) openBrowser(origin+'/');
 }
 
 main().catch(e=>{
-  console.error(e.message==='args' ? 'Invalid arguments. Use --help.' :
-    e.code==='EADDRINUSE' ? 'Port in use. Start without --port.' : 'Could not start the local app.');
+  console.error(e.message==='args' ? 'Invalid arguments. Use --help. 參數錯誤，請使用 --help。' :
+    e.code==='EADDRINUSE' ? 'Port in use. Start without --port. 連接埠已在使用中，請移除 --port 後再啟動。' : 'Could not start the local app. 無法啟動本機程式。');
   process.exitCode=1;
 });
