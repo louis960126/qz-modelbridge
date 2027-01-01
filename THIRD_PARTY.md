@@ -2,12 +2,13 @@
 
 [繁體中文操作手冊](docs/quickstart.zh-TW.md) · [English guide](README.md) · [Privacy](SECURITY.md) · [MIT](LICENSE)
 
-Checked 2026-12-30. This guide describes the connections in QZ ModelBridge 0.5.0. Check current provider terms, regional availability, workspace permissions and charges before using a service. Provider names identify compatible interfaces. This is an independent project.
+QZ ModelBridge 0.6.0. Provider connection notes were checked on 2026-12-30. Video weight sources and the installed Windows speech interface were reviewed on 2027-01-01. Check current provider terms, regional availability, workspace permissions and charges before using a service. Provider names identify compatible interfaces. This is an independent project.
 
 ## 先選擇資料要去哪裡
 
 - **只用本機**。以 `--offline` 啟動。確認本機模型伺服器與自訂節點是否會另外連網。使用模型與輸出前，另查其權重、資料、素材及用途授權。
 - **照片剪輯與影片模型**　編碼沿用瀏覽器及作業系統的功能。SDXL、Wan 2.1 和 Wan 2.2 模型需依各自授權取得。模型權重不隨本程式散布。請確認照片、旁白及生成素材的使用權。
+- **下載模型與使用旁白**。一鍵製片可在你同意後，直接從 Hugging Face 取得指定模型。平台條款與各模型授權分別適用。Windows 語音由已安裝的系統提供，分享或商用前請確認適用的語音及輸出使用條件。
 - **用原廠帳戶**。各自在原廠登入。每次派工可能消耗額度，請先核對付費超量設定。工作台只接受互動式文字交接，禁止將帳號或訂閱額度轉租、共用或轉作模型代理。Claude 桌面版各種方案均須手動複製貼上。
 - **用自備 API 金鑰**。僅供有資格的使用者在自己的電腦上連線。模型服務另計費。請勿共用金鑰、臨時轉接或公開架站。命令列可用連線專用的環境變數，瀏覽器欄位只在可信任的本機使用。任何一位雲端角色都可能收到任務全文、職責與選定的上游回覆。
 - **使用前請查核**。滿 18 歲才使用 Gemini API、Groq、OpenRouter 或公開查新。Gemini API 另限專業或商務開發用途及開放地區，不可提供給未成年人使用。歐洲經濟區、英國及瑞士請只用付費服務。免費用量可能由人工檢閱，請勿送入個資或機密。Mistral API 限商務客戶。任何模型都可能出錯，重要內容請獨立查證。
@@ -48,6 +49,8 @@ The local app makes each request to the specified service for the key owner. No 
 | [SDXL Base 1.0](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) | Optional image model. Its [OpenRAIL++ terms](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md) include use restrictions. No weights are bundled. |
 | [Wan 2.2 TI2V 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) | Optional first-frame conditioning. The upstream model and [ComfyUI weight repository](https://huggingface.co/Comfy-Org/Wan-2.2) list Apache-2.0. Check each selected file. The MIT grant for this workbench does not relicense the weights. [Setup guide](https://docs.comfy.org/tutorials/video/wan/wan2_2) |
 | [Wan 2.1](https://huggingface.co/Comfy-Org/Wan-2.1) | Optional local text-to-video workflow. The referenced model card lists Apache-2.0. Check the terms for your exact weights, encoder and VAE. No model files are redistributed. [Setup guide](https://docs.comfy.org/tutorials/video/wan/wan-video) |
+| [Hugging Face](https://huggingface.co/terms-of-service) | Optional [downloads](https://huggingface.co/docs/huggingface_hub/en/guides/download) come directly from the selected public model repositories. Follow the platform terms, repository conditions and applicable traffic limits. ModelBridge does not include an access token or redistribute the files. |
+| [Windows speech synthesis](https://learn.microsoft.com/en-us/uwp/api/windows.media.speechsynthesis.speechsynthesizer.allvoices) | Local synthesis uses installed system voices. No voices or speech model files are bundled. Check the terms for your Windows installation and selected voice before publishing or reusing speech. |
 | [WebCodecs](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) | The browser and platform supply codecs. The project writes MP4 and WebM containers locally. No third-party codec library or FFmpeg binary is bundled. Format support depends on the user’s installation. |
 | [Ollama](https://github.com/ollama/ollama/blob/main/LICENSE) | Separately installed MIT software via its [local API](https://docs.ollama.com/api/introduction). Each model has its own rights and cloud routing may apply. |
 | [LM Studio](https://lmstudio.ai/app-terms) | Proprietary, separately installed. Uses [published compatibility endpoints](https://lmstudio.ai/docs/developer/openai-compat). Check the license for the loaded model. |

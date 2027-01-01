@@ -2,6 +2,13 @@
 
 [English quick start](README.md) · [繁體中文快速上手](README.zh-TW.md)
 
+## 0.6.0 — One-click video / 一鍵製片
+
+- Choose text or a photo. Render up to four text shots or animate one image. Export MP4 or WebM with optional local Windows narration, subtitles and SRT. [Walkthrough](docs/film.md).
+- Start with hardware-based presets for SDXL + Wan 2.2, direct Wan 2.2 or Wan 2.1 Lite. Selectively resume missing files and verify compatible model revisions. Automatic checks for weights are off by default.
+- Launch a trusted ComfyUI installation alongside the workbench on Windows. Review partial jobs in the same tab before resuming. The optional shot planner uses a local model or an authorized Codex connection.
+- [一鍵製片](docs/film.zh-TW.md)依配備推薦方案，一次完成繪圖、首幀交接、旁白、字幕、剪輯及下載。可選擇只更新這組相容模型，保留舊版。
+
 ## 0.5.0 — Image to video
 
 - Pass a reviewed SDXL result to a local Wan 2.2 TI2V 5B node. Choose a separate text role for motion or use the task.

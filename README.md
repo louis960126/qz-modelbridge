@@ -2,13 +2,13 @@
 
 [Latest public Windows build](https://github.com/louis960126/qz-modelbridge/releases/latest) · [Website walkthrough](https://chichigame.cc/app-modelbridge.html) · [MIT](LICENSE) · [Service terms](THIRD_PARTY.md)
 
-[繁體中文](README.zh-TW.md) · [App access](docs/apps.md) · [Images & video](docs/comfy.md) · [API and CLI](docs/workflows.md) · [Privacy](SECURITY.md)
+[繁體中文](README.zh-TW.md) · [One-click video](docs/film.md) · [App access](docs/apps.md) · [Images & video](docs/comfy.md) · [API and CLI](docs/workflows.md) · [Privacy](SECURITY.md)
 
-**Give an agent a brief, review the copy and let a ComfyUI node turn it into a short video.** You can also assign two image jobs and pass the completed pictures to a local editing node. Pick the inputs and see the output at every step.
+**Turn a scene description or a photo into a short video on your own computer.** ModelBridge recommends settings, checks local files and handles rendering, optional narration, captions and editing. You can also connect a ComfyUI node to an agent team.
 
-These instructions cover **0.5.0**. Check the version in the top left. Multiple roles can share an account. No ModelBridge registration is required. Bring your own models, provider accounts or API keys.
+This guide covers **0.6.0**. Check the version at the top left. Start with local ComfyUI, try **Two shots + voice** and click **Generate video**. Review any missing files, download size and terms on first use. Compatible automatic updates are optional. The standard render needs no registration or API key.
 
-![Two ComfyUI nodes feed a local video editor in the agent workflow.](docs/img/node.png)
+![One-click video shows hardware, a recommended workflow, model availability and progress.](docs/img/film.png)
 
 ## Start with what you have
 
@@ -22,6 +22,7 @@ node app.cjs
 
 | You already have | Your first step |
 | --- | --- |
+| ComfyUI on Windows | Drag its `python.exe` onto `Start-with-ComfyUI.cmd` or connect to an existing local server. Read [One-click video](docs/film.md) or open `Film.html` offline. |
 | Codex with ChatGPT or Antigravity with Google | On Windows, go to **App access** → **Check connection**. Check your plan, choose a model, then select **Team of three**. [Review a real handoff](docs/apps.md) |
 | Claude Desktop on Free | Use the manual role. Copy an assignment into Claude, paste its reply back and approve it. All Claude.ai plans use this manual path. For automation, choose the separately billed Anthropic API. [See provider requirements](docs/apps.md) |
 | Photos, titles or a voice recording | Open **Images & video → Photo video**. Export an MP4 or WebM directly in your browser. No models required. |
@@ -31,7 +32,7 @@ node app.cjs
 
 **Want to use only your app accounts and local tools?** Open **Connections → Block metered APIs**. Confirm to clear cloud keys and stop cloud-key bridges in this tab. App subscriptions and local forwarding can still have costs. The block applies to this tab, including eligible reloads. Check the banner before dispatch.
 
-Use `Local-only.cmd` or `node app.cjs --offline` for local models and ComfyUI. This disables app connections, public updates and direct cloud calls in ModelBridge. Other software can still access the network.
+Use `Local-only.cmd` or `node app.cjs --offline` for local models and ComfyUI. This disables app connections, public updates, weight downloads and direct cloud calls in ModelBridge. Other software can still access the network.
 
 ## Animate a generated image
 

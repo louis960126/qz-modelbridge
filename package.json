@@ -1,7 +1,7 @@
 {
   "name": "qz-modelbridge",
-  "version": "0.5.0",
-  "description": "Connect local models and cloud APIs, review agent handoffs, and turn ComfyUI images and scripts into video.",
+  "version": "0.6.0",
+  "description": "Make videos in one click with local ComfyUI, verified model updates, hardware presets and optional agent workflows.",
   "license": "MIT",
   "private": true,
   "homepage": "https://chichigame.cc/app-modelbridge.html",
