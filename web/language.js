@@ -48,10 +48,11 @@ const LANG = {
     "progressText": "已完成 {done}/{total} · 執行中 {active} · 等待 {waiting} · 需處理 {failed}",
     "relaySize": "本機 API 每把臨時金鑰最多呼叫 20 次，超過 20 個角色請在工作台執行。",
     "parallelHint": "同時執行上限 {n}。人數增加可能更快消耗額度，手動交接逐份進行。",
+    "film": "一鍵製片",
     "lab": "模型工作台",
     "monitor": "使用監控",
     "desk": "桌面小窗",
-    "shortNav": ["模型","授權","團隊","影音","監控","轉接","程式","版本","教學"],
+    "shortNav": ["製片","模型","授權","團隊","影音","監控","轉接","程式","版本","教學"],
     "comfy": "圖片與影片",
     "applications": "應用程式授權",
     "inviteApps": "連接 Codex 或 Antigravity，或用 Claude 桌面版手動交接，不必填入 API 金鑰。",
@@ -66,13 +67,14 @@ const LANG = {
     "language": "English",
     "compare": "比較兩個模型",
     "intro": {
+      "film": "寫下畫面，或放入一張照片。從第一個鏡頭到輸出影片，都在這台電腦完成。",
       "lab": "選一個服務試問，或用同一道題比較兩個模型。",
       "applications": "先確認用量來源，再選模型與角色。各家程式負責自己的登入與額度。",
       "comfy": "用照片和文字卡製作短片，或連接本機 ComfyUI 生成圖片與影片。",
       "monitor": "檢視這個分頁的模型用量、耗時與執行狀態。點選圖示就能換外觀。",
       "relay": "讓本機程式透過 OpenAI Chat Completions 介面呼叫一個模型，或整組代理人。",
       "code": "用標準函式庫送出第一個文字請求，免裝第三方套件。",
-      "help": "用現有的本機服務或 API 金鑰完成第一次實際串接。",
+      "help": "學會製作第一支影片、連接模型或安排代理人分工。",
       "agents": "設定角色與交接順序，也能把 ComfyUI 加進團隊製作圖片和影片。",
       "versions": "檢查 API 規格與可用模型，保留已選定的版本。"
     },
@@ -200,7 +202,8 @@ const LANG = {
       "版本與更新",
       "訂閱與核准",
       "圖片與影片",
-      "使用監控"
+      "使用監控",
+      "一鍵製片"
     ],
     "lessonAsk": "切換提供者會清空 A 欄的金鑰與模型，並清除先前的回覆。",
     "use": "設定",
@@ -231,7 +234,7 @@ const LANG = {
         ],
         [
           "確認能生成文字",
-          "輸入短問題並核對答案。需要完全離線時，請先確認模型已下載且服務沒有雲端轉送。軟體不會自動安裝或下載模型。"
+          "輸入短問題並核對答案。需要完全離線時，請先確認模型已下載且服務沒有雲端轉送。本機文字模型請先自行安裝。"
         ]
       ],
       [
@@ -354,6 +357,12 @@ const LANG = {
           "對照用量",
           "供應商缺少用量時，總數只含已回報的部分。最近 60 筆明細可匯出 CSV，分享前請檢查服務名稱與時間。清除紀錄不會取消既有費用。"
         ]
+      ],
+      [
+        ["先看配備建議","啟動你信任的本機 ComfyUI，再看工作台上方的建議。想同時開啟兩個程式，可把 ComfyUI 使用的 python.exe 拖到 Windows 包內的 Start-with-ComfyUI.cmd。"],
+        ["準備這次要用的模型","按「模型與更新」，確認 models 資料夾、可用空間、預計下載量和授權條款。已有的檔案會先驗證。勾選自動更新後，只會在開啟工作台及隔天再次製片時檢查這組模型的相容版本。"],
+        ["試拍第一支短片","按「雙鏡頭旁白」，在「字幕與旁白」試聽第一句，再按「一鍵產生影片」。第一次缺檔時，按「同意下載並製片」就能接著完成。也能用「照片動起來」搭配一句動作描述。"],
+        ["拿到成片","影片在本機生成，請保留分頁。完成後確認瀏覽器已下載影片，另存需要的首幀和 SRT 字幕。按工作台的「結束程式」關閉這次工作。"]
       ]
     ],
     "errors": {
@@ -653,10 +662,11 @@ const LANG = {
     "progressText": "{done}/{total} complete · {active} running · {waiting} waiting · {failed} need attention",
     "relaySize": "A local API key allows up to 20 upstream calls. Run larger teams in the workbench.",
     "parallelHint": "Maximum concurrency {n}. Larger teams may use quota faster. Manual steps run one at a time.",
+    "film": "One-click video",
     "lab": "Models",
     "monitor": "Usage",
     "desk": "Desktop widget",
-    "shortNav": ["Models","Apps","Team","Media","Usage","API","Code","Specs","Help"],
+    "shortNav": ["Video","Models","Apps","Team","Media","Usage","API","Code","Specs","Help"],
     "comfy": "Images & video",
     "applications": "App access",
     "inviteApps": "Connect Codex or Antigravity, or use Claude Desktop manually. No API key needed.",
@@ -671,13 +681,14 @@ const LANG = {
     "language": "繁體中文",
     "compare": "Compare two models",
     "intro": {
+      "film": "Describe a scene or choose a photo. Render, narrate and export on this computer.",
       "lab": "Try one provider or send the same question to two models.",
       "applications": "Check the billing source before choosing a model. Each official app handles its own sign-in and limits.",
       "comfy": "Make videos from photos and titles or connect local ComfyUI for image and video generation.",
       "monitor": "Track model calls, tokens and timing in this tab. Select an icon to customize it.",
       "relay": "Connect one model or a team to a client that accepts OpenAI Chat Completions.",
       "code": "Make your first text request with the standard library.",
-      "help": "Connect your existing local server or use a provider API key.",
+      "help": "Make a first video, connect a model or organize an agent workflow.",
       "agents": "Pick roles, models and handoffs. Only selected outputs move downstream.",
       "versions": "Check API contracts and available models without changing your selections."
     },
@@ -805,7 +816,8 @@ const LANG = {
       "Versions and updates",
       "Subscriptions & review",
       "Images & video",
-      "Usage & widget"
+      "Usage & widget",
+      "One-click video"
     ],
     "lessonAsk": "Switching providers clears the key, model and previous response for A.",
     "use": "Set up",
@@ -836,7 +848,7 @@ const LANG = {
         ],
         [
           "Try a real task",
-          "Ask a short question. Verify local model availability and forwarding settings if you need offline inference. The app never installs models."
+          "Ask a short question. Verify local model availability and forwarding settings if you need offline inference. Install local text models separately."
         ]
       ],
       [
@@ -959,6 +971,12 @@ const LANG = {
           "Check usage",
           "When providers omit usage, totals include only reported tokens. You can export the last 60 events as CSV. Check provider names and timestamps before sharing. Clearing activity has no effect on charges."
         ]
+      ],
+      [
+        ["Check the recommendation","Start a trusted local ComfyUI server and check the preset at the top. On Windows, you can drag its python.exe onto Start-with-ComfyUI.cmd to launch both apps."],
+        ["Prepare the models","Open Models & updates. Check the models folder, free space, download size and terms. Existing files are verified. Optional automatic updates check this set at startup and again on use after a day."],
+        ["Make a first video","Try Two shots + voice. Preview the first line in Subtitles & narration, then click Generate video. If files are missing, Accept download & render continues the job after setup. Alternatively, select From image and describe a movement."],
+        ["Save the result","Keep the tab open during local rendering. Confirm the video download and save any first frames and SRT file before choosing Exit."]
       ]
     ],
     "errors": {

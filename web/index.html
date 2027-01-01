@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/applications.css">
 <link rel="stylesheet" href="/comfy.css">
 <link rel="stylesheet" href="/movie.css">
+<link rel="stylesheet" href="/film.css">
 <script src="/language.js" defer></script>
 <script src="/flow.js" defer></script>
 <script src="/staffing.js" defer></script>
@@ -22,14 +23,19 @@
 <script src="/movie.js" defer></script>
 <script src="/media-agent.js" defer></script>
 <script src="/comfy.js" defer></script>
+<script src="/film-flow.js" defer></script>
+<script src="/film-engine.js" defer></script>
+<script src="/film-models.js" defer></script>
+<script src="/film.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
 <aside>
-  <div class="brand"><img src="/mark.svg" width="37" height="37" alt=""><div>ModelBridge<small>QZ · v0.5.0</small></div></div>
+  <div class="brand"><img src="/mark.svg" width="37" height="37" alt=""><div>ModelBridge<small>QZ · v0.6.0</small></div></div>
   <div class="nav-label" data-t="workspace"></div>
   <nav>
-    <button data-page="lab" aria-current="page"><i data-icon="lab"></i><span data-t="lab"></span></button>
+    <button data-page="film" aria-current="page"><i data-icon="film"></i><span data-t="film"></span></button>
+    <button data-page="lab"><i data-icon="lab"></i><span data-t="lab"></span></button>
     <button data-page="applications"><i data-icon="key"></i><span data-t="applications"></span></button>
     <button data-page="agents"><i data-icon="tree"></i><span data-t="agents"></span></button>
     <button data-page="comfy"><i data-icon="image"></i><span data-t="comfy"></span><b class="signal" id="imgDot" hidden></b></button>
@@ -70,7 +76,127 @@
       <span class="row"><i data-icon="lock"></i><span data-t="guardOn"></span></span>
       <button id="guardManage" class="text" data-t="profiles"></button>
     </div>
-    <section id="lab">
+    <section id="film" hidden>
+      <div class="film-machine" id="filmMachine">
+        <i data-icon="chip"></i>
+        <div><strong id="filmGPU"></strong><span id="filmMemory"></span></div>
+        <div class="film-rec"><span id="filmAdvice"></span><button class="text" id="filmReset"><i data-icon="refresh"></i><span data-en="Use recommendation">套用建議</span></button></div>
+      </div>
+      <div id="filmWarning" role="alert" hidden></div>
+      <div class="film-grid">
+        <div class="card film-form">
+          <div class="row spread film-wrap">
+            <div class="film-switch" id="filmMode">
+              <button id="filmText" aria-pressed="true"><i data-icon="pencil"></i><span data-en="From text">文字製片</span></button>
+              <button id="filmPhoto" aria-pressed="false"><i data-icon="image"></i><span data-en="From image">照片動起來</span></button>
+            </div>
+            <button id="filmAssist" class="text"><i data-icon="tree"></i><span data-en="Shot planner">分鏡助手</span></button>
+          </div>
+          <div id="filmSource" hidden>
+            <input id="filmFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button id="filmPick" class="secondary"><i data-icon="paperclip"></i><span data-en="Choose first frame">選擇首幀圖片</span></button>
+            <span id="filmImageInfo"></span>
+          </div>
+          <div class="row spread film-field-title"><label id="filmPromptTitle" for="filmPrompt"></label><small id="filmShots"></small></div>
+          <textarea id="filmPrompt" rows="3" maxlength="12000" autocomplete="off" spellcheck="false" aria-describedby="filmHint"></textarea>
+          <div class="row film-samples" id="filmSamples">
+            <span data-en="Try">試試看</span>
+            <button id="filmSail" data-en="Orange sail">橘帆過湖</button>
+            <button id="filmRail" data-en="Toy train">迷你火車</button>
+            <button id="filmStory" data-en="Two shots + voice">雙鏡頭旁白</button>
+          </div>
+          <p id="filmHint"></p>
+          <div class="film-options">
+            <label><span data-en="Workflow">製片流程</span><select id="filmPack"></select></label>
+            <label><span data-en="Frame">畫面方向</span><select id="filmShape"></select></label>
+            <label><span data-en="Quality">畫質與速度</span><select id="filmQuality"></select></label>
+            <label><span data-en="Length per shot">每鏡長度</span><select id="filmLength"></select></label>
+          </div>
+          <details id="filmAudio" class="film-details">
+            <summary><span data-en="Subtitles &amp; narration">字幕與旁白</span><small id="filmAudioState"></small></summary>
+            <label for="filmLines" data-en="One short line per shot, in order">每個鏡頭一句，依序換行</label>
+            <textarea id="filmLines" rows="2" maxlength="400" autocomplete="off" aria-describedby="filmVoiceHint"></textarea>
+            <div class="row spread film-wrap">
+              <label class="check"><input type="checkbox" id="filmSubs" checked><span data-en="Burn in subtitles">燒錄字幕</span></label>
+              <label class="film-inline"><span data-en="Voice">旁白</span><select id="filmVoice"></select></label>
+            </div>
+            <div class="row film-wrap"><button id="filmListen" class="text" hidden></button><span id="filmListenHint" role="status"></span></div>
+            <p id="filmVoiceHint"></p>
+          </details>
+          <details class="film-details" id="filmExtras">
+            <summary><span data-en="Style &amp; export">風格與輸出</span><small id="filmExtrasState"></small></summary>
+            <div class="film-options">
+              <label><span data-en="Visual style">視覺風格</span><select id="filmStyle"></select></label>
+              <label><span data-en="Output format">輸出格式</span><select id="filmFormat"></select></label>
+              <label><span data-en="Seed (blank = random)">種子值（留空隨機）</span><input id="filmSeed" type="number" min="0" max="4294967295" step="1"></label>
+              <label class="check"><input id="filmSave" type="checkbox" checked><span data-en="Download when done">完成後自動下載</span></label>
+            </div>
+            <p data-en="Optional: separate the SDXL still and the movement using || on the same line. For a direct video, only the motion text is used.">可以在同一行用 || 分開 SDXL 首幀描述與動作。直接生成影片時只取動作描述。</p>
+          </details>
+          <div id="filmTerms" hidden></div>
+          <div class="film-launch">
+            <button id="filmGo" class="primary"></button>
+            <button id="filmStop" class="danger" hidden><i data-icon="stop"></i><span data-en="Stop next steps">停止後續步驟</span></button>
+          </div>
+          <p id="filmSummary"></p>
+        </div>
+        <div class="film-monitor">
+          <div class="card film-stage">
+            <div class="row spread"><h2><i data-icon="play"></i><span data-en="Preview">成片預覽</span></h2><span id="filmPreviewLabel"></span></div>
+            <div id="filmScreen">
+              <img src="/lake.svg" id="filmArt" alt="" width="864" height="486">
+              <canvas id="filmCanvas" width="832" height="480" hidden></canvas>
+              <video id="filmPlayer" playsinline controls preload="metadata" hidden></video>
+            </div>
+            <div class="row film-wrap" id="filmDownloads" hidden></div>
+            <div id="filmStages"></div>
+            <progress id="filmProgress" max="100" value="0"></progress>
+            <div class="row spread film-status">
+              <span id="filmStatus" role="status" aria-live="polite"></span><small id="filmElapsed"></small>
+            </div>
+            <div id="filmRepair" class="row film-wrap" hidden>
+              <button class="secondary" id="filmResume" data-en="Resume this job">接續這次工作</button>
+              <button class="text" id="filmDiscard" data-en="Clear unfinished job">放棄未完成工作</button>
+            </div>
+          </div>
+          <div class="card film-engine">
+            <div class="row spread film-wrap">
+              <div class="row"><b class="signal" id="filmDot"></b><strong id="filmService">ComfyUI</strong></div>
+              <button class="text" id="filmDetect"><i data-icon="refresh"></i><span data-en="Detect again">重新偵測</span></button>
+            </div>
+            <div id="filmReady"></div>
+            <div class="row spread film-wrap"><span id="filmBytes"></span><button id="filmManage" class="text"><span data-en="Models &amp; updates">模型與更新</span><i data-icon="arrow"></i></button></div>
+          </div>
+        </div>
+      </div>
+      <details class="card film-settings" id="filmSettings">
+        <summary><span data-en="Computer, ComfyUI and model updates">電腦配備、ComfyUI 與模型更新</span><small id="filmAutoState"></small></summary>
+        <div class="film-inner">
+          <div id="filmSpecs"></div>
+          <div class="film-defaults">
+            <label class="check"><input type="checkbox" id="filmKeep"><span data-en="Remember framing, duration, quality, style and format on this browser">記住畫面方向、每鏡長度、畫質、風格和格式</span></label>
+            <small data-en="Shot descriptions, photos, voice lines and seeds are never stored here.">不儲存描述、照片、旁白或種子值。</small>
+          </div>
+          <div class="film-path">
+            <label><span data-en="Local ComfyUI models folder">本機 ComfyUI 模型資料夾</span><input type="text" id="filmRoot" placeholder="D:\ComfyUI\models" autocomplete="off" spellcheck="false"></label>
+            <label><span data-en="Port">連接埠</span><input type="number" id="filmPort" value="8188" min="1024" max="65535"></label>
+            <button class="secondary" id="filmConnect" data-en="Apply &amp; check">套用並檢查</button>
+          </div>
+          <p id="filmPathHint"></p>
+          <div id="filmList"></div>
+          <div class="row film-wrap film-actions">
+            <button class="secondary" id="filmUpdate"><i data-icon="refresh"></i><span data-en="Check latest">檢查最新版</span></button>
+            <button class="secondary" id="filmPrepare"></button>
+            <label class="check"><input id="filmAuto" type="checkbox"><span data-en="Automatically update this set">自動更新這組模型</span></label>
+          </div>
+          <div class="row film-wrap" id="filmSavedAuto" hidden><span id="filmSavedLabel"></span><button class="text red" id="filmForget" data-en="Turn off previous auto-update">關閉先前的自動更新</button></div>
+          <div id="filmPolicy"></div>
+          <div class="row film-wrap"><p id="filmUpdateResult" role="status"></p><button id="filmPause" class="danger" hidden data-en="Stop preparation">停止準備</button></div>
+          <button class="text" id="filmManual"><i data-icon="image"></i><span data-en="Open manual image and video tools">開啟手動圖片與影片工具</span></button>
+        </div>
+      </details>
+    </section>
+    <section id="lab" hidden>
       <div id="appsLink" class="app-invite row spread">
         <div class="row"><i data-icon="key"></i><span data-t="inviteApps"></span></div>
         <button id="openApps" class="text"><span data-t="applications"></span><i data-icon="arrow"></i></button>
@@ -328,7 +454,7 @@
       <div class="row guides" id="guideTabs"></div>
       <div class="card area guide" id="lesson"></div>
     </section>
-    <footer><span>QZ ModelBridge 0.5.0</span><span data-t="foot"></span></footer>
+    <footer><span>QZ ModelBridge 0.6.0</span><span data-t="foot"></span></footer>
   </div>
 </main>
 <dialog id="allocation" aria-labelledby="allocateTitle">

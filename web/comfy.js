@@ -354,7 +354,7 @@ function createStudio(){
     box.append(group('draw-numbers',field(say('調整方式','Fit mode'),kinds),field(say('補邊與透明區底色','Padding and matte'),color)),
       flipLabel,html('p',say('只取第一幀，透明處填入底色。長邊超過 4096 px 或 300 萬像素的來源會先縮小。輸出總計最多 8,388,608 像素。','Uses the first frame and flattens transparency. Sources over 4096 px per side or 3 MP are downsampled first. Total output limit 8,388,608 pixels.'),'caption'));
   }
-  async function uploadPhoto(options,frame=null){
+  async function uploadPhoto(options,frame=null,signal=null){
     const src=frame?frame.image:sourcePic.canvas;
     const c=html('canvas');c.width=src.width;c.height=src.height;
     const ctx=c.getContext('2d');ctx.fillStyle=frame?'#fff':options.settings.background;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(src,0,0);
@@ -370,7 +370,7 @@ function createStudio(){
     }else{headers['content-type']='image/png';headers['x-qz-resize']=JSON.stringify(options);}
     try{
       response=await fetch(frame?'/ui/first-frame':'/ui/resize',{method:'POST',headers,
-        body,redirect:'error',credentials:'omit',cache:'no-store',signal:lifetime.signal});
+        body,redirect:'error',credentials:'omit',cache:'no-store',signal:signal?AbortSignal.any([signal,lifetime.signal]):lifetime.signal});
       value=await response.json();
     }catch{throw error('image_uncertain');}
     if(!response.ok||value.error)throw value.error||error('image_upload');
@@ -717,5 +717,5 @@ function createStudio(){
     disposed=true;leave();shelf.dispose();agent.dispose();for(const p of Object.values(prompts))p.text=p.negative='';firstFrame=null;frameEpoch++;dropSource();resetPicture();clearTimeout(timer);jobs.length=0;selected=file=connection=null;positive=negative=colors='';
     for(const k of Object.keys(origins))delete origins[k];
   }
-  return {show,localize,dispose,transfer,activity,agent,leave};
+  return {show,localize,dispose,transfer,activity,agent,leave,raster,photoBitmap,uploadPhoto,privateCheck};
 }
