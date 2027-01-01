@@ -78,7 +78,11 @@ function createMonitor(){
   const duration=n=>Number.isFinite(n)?n>=1000?(n/1000).toFixed(n>10000?1:2)+' '+words.sec:Math.round(n)+' '+words.ms:'—';
   const infoFor=id=>id==='IMG'?{provider:'comfy',model:''}:slots[id];
   const slotTitle=id=>id==='IMG'?'ComfyUI':metaName(slots[id].provider);
-  const widgetIDs=()=>studio.activity()?[...ids(),'IMG']:ids();
+  const mediaActivity=()=>{
+    const a=studio.activity(),b=film.activity();
+    return b?.live?b:a?.live?a:(b?.ended||0)>(a?.ended||0)?b:a;
+  };
+  const widgetIDs=()=>mediaActivity()?[...ids(),'IMG']:ids();
   const styleKey=id=>infoFor(id).provider+'-'+id;
   function initial(id){
     const [symbol,tone]=avatars[infoFor(id).provider]||[0,0];
@@ -213,7 +217,7 @@ function createMonitor(){
   }
   function perSlot(id){
     if(id==='IMG'){
-      const {state,live,count,done,ms,ended,progress}=studio.activity();
+      const {state,live,count,done,ms,ended,progress}=mediaActivity();
       return {s:infoFor(id),state,live,g:{started:count,done,progress,last:ended?{ms,ended}:null}};
     }
     const s=slots[id],g=snapshot.groups.find(r=>same(r,id));
@@ -484,7 +488,7 @@ function createMonitor(){
   }
   function paint(){
     if(disposed)return;
-    $('pulseDot').hidden=!(snapshot.live.length||studio.activity()?.live);
+    $('pulseDot').hidden=!(snapshot.live.length||mediaActivity()?.live);
     if(current==='monitor'){
       visible();summary();connections();populateFilters();trace();
     }

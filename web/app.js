@@ -10,6 +10,8 @@ const html=(tag,txt,cls)=>{
 };
 const group=(cls,...nodes)=>{const div=html('div',null,cls);div.append(...nodes);return div;};
 const icons={
+  film:'M3 8h18v12H3zM3 8l-.8-4 17.6-3 .8 4L3 8M7 3l3 3m3-4 3 3M10 12l5 2.5-5 2.5z',
+  chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
   image:'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M14 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
   pulse:'M2 12h5l3-8 4 16 3-8h5', panel:'M3 4h18v16H3zM11 11h7v6h-7z',
   trace:'M3 4v16h18M6 7h6M6 11h9M13 15h7',clock:'M12 7v5l4 2m-4-11a9 9 0 1 0 .01 0',
@@ -1481,16 +1483,17 @@ function showHelp() {
       lesson.append(row);
     }
   } else {
-    const dest=['lab','local','cloud','lab','agents','relay','versions','applications','comfy','monitor'][activeGuide]||'lab';
+    const dest=['lab','local','cloud','lab','agents','relay','versions','applications','comfy','monitor','film'][activeGuide]||'lab';
     lesson.append(button(t[dest],'primary',()=>showPage(dest),'arrow'));
   }
 }
 function showPage(page,preselect) {
   if(ended())return;
-  if(!['lab','applications','agents','comfy','monitor','relay','code','versions','help'].includes(page)||pending||
+  if(!['film','lab','applications','agents','comfy','monitor','relay','code','versions','help'].includes(page)||pending||
     (busy&&page!=='monitor'&&page!==busy.type))return;
   if(current==='agents')$('editor').replaceChildren();
   if(current==='comfy')studio.leave();
+  if(current==='film')film.leave();
   current=page;
   all('.wrap>section').forEach(section=>section.hidden=section.id!==page);
   all('nav button').forEach(b=>b.dataset.page===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -1503,6 +1506,7 @@ function showPage(page,preselect) {
     $('connections').replaceChildren();$('slotCards').replaceChildren();
     if(page==='applications')appAccess.show();
     if(page==='comfy')studio.show();
+    if(page==='film')film.show();
     if(page==='monitor'){monitor.paint();monitor.refresh();}
     if(page==='relay'){renderBridge(preselect);updateBridge();}
     if(page==='code')renderKitSources(preselect);
@@ -1520,6 +1524,7 @@ function purge() {
   lifetime.abort();
   busy?.controller.abort();
   appAccess.dispose();
+  film.dispose();
   studio.dispose();
   monitor.close();
   for(const id of ids())slots[id].key='';
@@ -1547,14 +1552,18 @@ async function initialize() {
   slots={A:blank('ollama'),B:blank('lmstudio')};
   team=fromTemplate(0);
   useLocale();
-  all('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-  $('tour').onclick=()=>{activeGuide=0;showPage('help');};
+  all('nav button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.page==='help'&&current==='film')activeGuide=10;
+    showPage(b.dataset.page);
+  });
+  $('tour').onclick=()=>{activeGuide=current==='film'?10:0;showPage('help');};
   $('lang').onclick=()=>{
     lang=lang==='zh'?'en':'zh';
     useLocale();showPage(current);
   };
   $('exit').onclick=$('mobileExit').onclick=quit;
-  showPage('lab');
+  film.init(catalog.comfyPort||8188);
+  showPage('film');
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){if(bridge.enabled)updateBridge();else if(current==='monitor')monitor.refresh();onUse();}
   },{signal:lifetime.signal});
@@ -1567,5 +1576,6 @@ async function initialize() {
 }
 const appAccess=createApplications();
 const studio=createStudio();
+const film=createFilm();
 const monitor=createMonitor();
 initialize().catch(e=>{toast(message(e));console.error('Startup failed');});

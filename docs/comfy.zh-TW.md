@@ -89,7 +89,7 @@
 
 ## 使用 Wan 2.1 產生新畫面
 
-先依 [ComfyUI 的 Wan 2.1 教學](https://docs.comfy.org/tutorials/video/wan/wan-video) 核對模型種類、安裝位置與[模型授權](https://huggingface.co/Comfy-Org/Wan-2.1)。本工具不附模型，也不會自動下載。請選文字生成影片用的 T2V 模型、相容的 UMT5 文字編碼器與 Wan VAE。清單只列候選檔，能否搭配使用仍須確認。
+先依 [ComfyUI 的 Wan 2.1 教學](https://docs.comfy.org/tutorials/video/wan/wan-video) 核對模型種類、安裝位置與[模型授權](https://huggingface.co/Comfy-Org/Wan-2.1)。本工具不附模型。可在[一鍵製片](film.zh-TW.md)確認條款、下載指定權重及開啟相容更新。請選文字生成影片用的 T2V 模型、相容的 UMT5 文字編碼器與 Wan VAE。清單只列候選檔，能否搭配使用仍須確認。
 
 1. 在代理人組織圖選 **文字生成影片 · Wan 2.1**，按 **檢查連線與模型**。若要單獨使用，從 **圖片與影片 → AI 生成影片** 按 **檢查連線**。
 2. 選擇三個對應的 `.safetensors` 檔案。第一次可先用 512 × 288、17 格與短提示詞，例如「固定鏡頭，清晨陽光照亮海岸，浪花慢慢推向沙灘」。每秒 16 格，可選 17、33、49、65 或 81 格，取樣 1 到 50 步。所需時間與顯示卡記憶體依模型和設定而異。

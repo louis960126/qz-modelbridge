@@ -6,7 +6,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 const sea = require('node:sea');
 const {runHost} = require('./lib/server.cjs');
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 
 function readAsset(name) {
   return sea.isSea() ? sea.getAsset(name,'utf8') : fs.readFileSync(path.join(__dirname,'web',name),'utf8');
@@ -25,8 +25,11 @@ async function main() {
   if (args.includes('--help')) return console.log([
     'QZ ModelBridge '+VERSION+' · localhost only',
     '  --no-open      Print the URL without opening your default browser.',
-    '  --port 8765    Choose a port (1024–65535). Default 17852, random if busy.',
-    '  --offline      Block app access, public checks and direct cloud calls.',
+    '  --port 8765    Set a fixed port (1024–65535). Default 17852, 17856 with --models-dir.',
+    '  --offline      Block app access, public checks, model downloads and direct cloud calls.',
+    '  --models-dir PATH  Use this ComfyUI models folder for verified weights.',
+    '  --comfy-port N     First port to check for local ComfyUI (default 8188).',
+    '  --models-dir PATH  指定本機 ComfyUI 模型資料夾。只用於檢查及下載模型，不會啟動程式。',
     '  --flow FILE    Review a saved local or API-key team offline. App and ComfyUI nodes require the interactive UI.',
     '  --task FILE --run    Execute that flow. Use --task - to read standard input.',
     '  --json         Output the review or individual role results as JSON.',
@@ -43,20 +46,32 @@ async function main() {
     process.exitCode=await require('./lib/runner.cjs').run(args);
     return;
   }
-  let port=0, launch=true,offline=false;
+  let port=0, launch=true,offline=false,modelsDir='',comfyPort=8188;
   while (args.length) {
     const flag=args.shift();
     if (flag==='--no-open') launch=false;
     else if (flag==='--offline')offline=true;
+    else if(flag==='--models-dir'){
+      modelsDir=args.shift();
+      if(!modelsDir||!path.isAbsolute(modelsDir))throw new Error('args');
+    }else if(flag==='--comfy-port'){
+      comfyPort=Number(args.shift());
+      if(!Number.isInteger(comfyPort)||comfyPort<1024||comfyPort>65535)throw new Error('args');
+    }
     else if (flag==='--port') {
       port=Number(args.shift());
       if (!Number.isInteger(port) || port<1024 || port>65535) throw new Error('args');
     } else throw new Error('args');
   }
-  const host=runHost({readAsset,offline});
+  const host=runHost({readAsset,offline,modelsDir,comfyPort});
   let origin;
-  try { origin=await host.listen(port || 17852); }
-  catch (e) { if (port || e.code!=='EADDRINUSE') throw e; origin=await host.listen(0); }
+  // Browser preferences are scoped to the port. A dedicated stable origin lets
+  // the combined starter coexist with an older workbench without losing opt-in.
+  const preferred=modelsDir?17856:17852;
+  for(const n of port?[port]:[preferred,preferred+1,0]){
+    try{origin=await host.listen(n);break;}
+    catch(e){if(port||!n||e.code!=='EADDRINUSE')throw e;}
+  }
   const shutdown=()=>host.close();
   process.once('SIGINT',shutdown);
   process.once('SIGTERM',shutdown);

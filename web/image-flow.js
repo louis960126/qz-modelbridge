@@ -181,17 +181,21 @@ const ImageFlow=(()=>{
     check(typeof filename==='string'&&/^QZ_(?:first_frame|input_[0-9a-f]{36})\.png$/.test(filename),'image_upload');
     return videoPlan(settings,filename);
   }
-  function videoPlan(settings,filename){
+  // The same native 5B node accepts text with no start_image. This is a
+  // separate fixed route so an imported graph cannot request a file reader.
+  const wanText=settings=>videoPlan(settings,null,true);
+  function videoPlan(settings,filename,text22=false){
+    const fiveB=!!filename||text22;
     check(record(settings)&&Object.keys(settings).every(k=>
       ['unet','clip','vae','positive','negative','seed','width','height','steps','length'].includes(k)),'image_graph');
     const {unet,clip,vae,positive,negative='',seed,width,height,steps,length}=settings;
     for(const [key,file] of Object.entries({unet,clip,vae}))
-      check(videoFile(filename?'i2v':'wan',key,file),filename?'image_i2v_model':'image_model');
+      check(videoFile(fiveB?'i2v':'wan',key,file),fiveB?'image_i2v_model':'image_model');
     check(bounds.text(positive)&&positive.trim()&&bounds.text(negative),'image_prompt');
     check(bounds.seed(seed),'image_seed');
     check(int(steps,1,50),'image_value');
-    const sizes=filename?frameSizes:videoSizes,durations=filename?frameLengths:lengths;
-    check(sizes.some(([w,h])=>width===w&&height===h)&&durations.includes(length)&&width*height*length<=(filename?110000000:34000000),'image_size');
+    const sizes=fiveB?frameSizes:videoSizes,durations=fiveB?frameLengths:lengths;
+    check(sizes.some(([w,h])=>width===w&&height===h)&&durations.includes(length)&&width*height*length<=(fiveB?110000000:34000000),'image_size');
     check(!privatePattern.test(JSON.stringify(settings)),'image_private');
     const graph={
       '1':{class_type:'UNETLoader',inputs:{unet_name:unet,weight_dtype:'default'}},
@@ -206,12 +210,13 @@ const ImageFlow=(()=>{
       '9':{class_type:'VAEDecode',inputs:{samples:['7',0],vae:['8',0]}},
       '10':{class_type:'PreviewImage',inputs:{images:['9',0]}}
     };
-    if(filename){
-      graph['11']={class_type:'LoadImage',inputs:{image:filename+' [temp]'}};
-      graph['6']={class_type:'Wan22ImageToVideoLatent',inputs:{vae:['8',0],width,height,length,batch_size:1,start_image:['11',0]}};
+    if(fiveB){
+      if(filename)graph['11']={class_type:'LoadImage',inputs:{image:filename+' [temp]'}};
+      graph['6']={class_type:'Wan22ImageToVideoLatent',inputs:{vae:['8',0],width,height,length,batch_size:1,
+        ...(filename?{start_image:['11',0]}:{})}};
       graph['7'].inputs.cfg=5;
     }
-    return {graph,outputs:['10'],video:{width,height,count:length,fps:filename?24:16},...(filename?{filename}:{}),
+    return {graph,outputs:['10'],video:{width,height,count:length,fps:fiveB?24:16},...(filename?{filename}:{}),
       prompts:[{node:'4',polarity:'positive',text:positive},{node:'5',polarity:'negative',text:negative}],
       models:[{node:'1',key:'unet_name',value:unet},{node:'3',key:'clip_name',value:clip},{node:'8',key:'vae_name',value:vae}],
       samplers:[{node:'7',key:'seed',value:seed}],totalSteps:steps};
@@ -271,6 +276,6 @@ const ImageFlow=(()=>{
     return {formats,fit,invert,background:parseInt(background.slice(1),16)};
   }
   const colorsFrom=text=>[...new Set((String(text).match(/#[0-9a-f]{6}(?![0-9a-f])/gi)||[]).map(s=>s.toUpperCase()))].slice(0,8);
-  return {schema,videoSchema,firstFrameSchema,videoSizes,lengths,frameSizes,frameLengths,bestSize,wan,wanImage,videoFile,i2vFiles,frameCrop,cards,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
+  return {schema,videoSchema,firstFrameSchema,videoSizes,lengths,frameSizes,frameLengths,bestSize,wan,wanImage,wanText,videoFile,i2vFiles,frameCrop,cards,normalize,classic,palette,layout,safeFile,colorsFrom,looksPrivate:text=>privatePattern.test(text)};
 })();
 if(typeof module!=='undefined')module.exports=ImageFlow;

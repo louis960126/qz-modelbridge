@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sdxl",
+    "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+    "rev": "462165984030d82259a11f4367a4eed129e94a7b",
+    "file": "sd_xl_base_1.0.safetensors",
+    "folder": "checkpoints",
+    "name": "sd_xl_base_1.0.safetensors",
+    "length": 6938078334,
+    "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+    "license": "openrail++",
+    "layout": "6786b75438e7837998a8108f15aa34437ac6affd8b58847e86abc8e6d6d00249"
+  },
+  {
+    "id": "clip",
+    "repo": "Comfy-Org/Wan-2.1",
+    "rev": "ddc3310a3aea914622253a6ef0f14b114ef62f3d",
+    "file": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "folder": "text_encoders",
+    "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "length": 6735906897,
+    "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+    "license": "apache-2.0",
+    "layout": "0ec745511b85d950104a7ba84d9ee375254d9efec32b77a6e7d0f6881b3e926f"
+  },
+  {
+    "id": "vae22",
+    "repo": "Comfy-Org/Wan-2.2",
+    "rev": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "file": "split_files/vae/wan2.2_vae.safetensors",
+    "folder": "vae",
+    "name": "wan2.2_vae.safetensors",
+    "length": 1409400960,
+    "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+    "license": "apache-2.0",
+    "layout": "882b4986b139005b1cc1acb64888b09f472a608984b044f2b73112c5dd9ca79c"
+  },
+  {
+    "id": "wan22",
+    "repo": "Comfy-Org/Wan-2.2",
+    "rev": "5df3a4a3ed0628002308022198249dbbbd045d09",
+    "file": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "folder": "diffusion_models",
+    "name": "wan2.2_ti2v_5B_fp16.safetensors",
+    "length": 9999658848,
+    "sha256": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e",
+    "license": "apache-2.0",
+    "layout": "09f5dd0222009b930477fe0ee503e6a07e28a5c5ee9e05b8b542f9242228350e"
+  },
+  {
+    "id": "vae21",
+    "repo": "Comfy-Org/Wan-2.1",
+    "rev": "ddc3310a3aea914622253a6ef0f14b114ef62f3d",
+    "file": "split_files/vae/wan_2.1_vae.safetensors",
+    "folder": "vae",
+    "name": "wan_2.1_vae.safetensors",
+    "length": 253815318,
+    "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+    "license": "apache-2.0",
+    "layout": "5fcff35e07ec3899a69d23ddec25bc5ec29c092d2902a66c0135bf36f3ec7cc5"
+  },
+  {
+    "id": "wan21",
+    "repo": "Comfy-Org/Wan-2.1",
+    "rev": "ddc3310a3aea914622253a6ef0f14b114ef62f3d",
+    "file": "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+    "folder": "diffusion_models",
+    "name": "wan2.1_t2v_1.3B_fp16.safetensors",
+    "length": 2838303560,
+    "sha256": "be531024cd9018cb5b48c40cfbb6a6191645b1c792eb8bf4f8c1c6e10f924dc5",
+    "license": "apache-2.0",
+    "layout": "000c0c2d45c481ae5c7888f9da0f7da6991e096af55e4e30525bc35dbfddaec5"
+  }
+]

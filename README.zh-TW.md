@@ -2,13 +2,13 @@
 
 [查看已公開的 Windows 版本](https://github.com/louis960126/qz-modelbridge/releases/latest) · [網站教學](https://chichigame.cc/app-modelbridge.html) · [MIT 授權](LICENSE) · [服務條款與限制](THIRD_PARTY.md)
 
-[English](README.md) · [繁中操作手冊](docs/quickstart.zh-TW.md) · [原廠登入與權限](docs/apps.zh-TW.md) · [圖片與影片教學](docs/comfy.zh-TW.md) · [隱私說明](SECURITY.md)
+[English](README.md) · [一鍵製片教學](docs/film.zh-TW.md) · [繁中操作手冊](docs/quickstart.zh-TW.md) · [原廠登入與權限](docs/apps.zh-TW.md) · [圖片與影片](docs/comfy.zh-TW.md) · [隱私說明](SECURITY.md)
 
-**讓 AI 寫文案，你核准後由 ComfyUI 接手製作短片。** 在代理人組織圖裡指定誰把成果交給誰。也能安排兩位角色各做一張圖，再交給下一個節點剪成影片。
+**輸入一段畫面描述，或選一張照片。讓本機電腦把它做成短片。** ModelBridge 會依配備建議模型和畫質，核對缺檔，自動完成生成、旁白、字幕和剪輯。需要多人分工時，還能把 ComfyUI 放進代理人組織圖。
 
-這份說明適用於 **0.5.0**。請核對畫面左上角的版本。多個角色可共用一個帳戶，不必註冊 ModelBridge。軟體不含模型、原廠帳戶和金鑰。
+本手冊適用 **0.6.0**。請先核對左上角版本。準備好本機 ComfyUI，按「雙鏡頭旁白」試聽，再按「一鍵產生影片」。第一次缺檔時，確認模型條款及下載量後即可接著製片。模型自動更新可另行開啟。直接製片免註冊、免 API 金鑰。
 
-![組織圖中，兩個 ComfyUI 節點各做一張圖，由第三個節點在本機剪成影片。](docs/img/node-zh.png)
+![一鍵製片會顯示配備、建議、模型狀態與製作進度。](docs/img/film-zh.png)
 
 ## 先選最適合你的入口
 
@@ -22,6 +22,7 @@ node app.cjs
 
 | 你手邊的工具 | 第一步 |
 | --- | --- |
+| 本機 ComfyUI 與 Windows | 把該環境的 `python.exe` 拖到 `Start-with-ComfyUI.cmd`，或連到已在運作的本機服務。先看[一鍵製片](docs/film.zh-TW.md)，離線手冊是 `Film-zh.html`。 |
 | 已用 ChatGPT 登入 Codex，或用 Google 登入 Antigravity | 開啟「應用程式授權」→「檢查連線」。確認用量來源並選模型，再按「建立三人團隊」。[看完整授權流程](docs/apps.zh-TW.md) |
 | Claude 桌面版免費方案 | 選手動角色，把任務複製到 Claude，貼回回覆再核准。付費訂閱也採手動交接。自動派工請另用 Anthropic API。[看方案差異](docs/apps.zh-TW.md) |
 | 照片、文字或旁白 | 到「圖片與影片」→「照片做影片」。可直接輸出 MP4 或 WebM，不用連接模型。 |
@@ -31,7 +32,7 @@ node app.cjs
 
 **想限定原廠帳戶和本機工具**，打開「連線設定」→「停用雲端 API 金鑰」。確認後會清除這個分頁的雲端金鑰，停止使用這類金鑰的轉接。原廠方案及本機轉送仍可能計費。重新整理後請確認頁面上方的提示。
 
-只使用本機模型和 ComfyUI 時可用 `Local-only.cmd` 或 `node app.cjs --offline`。這會關閉工作台的雲端直連、應用程式連線與公開資料更新。本機服務及其他程式仍可自行連網。
+只使用本機模型和 ComfyUI 時可用 `Local-only.cmd` 或 `node app.cjs --offline`。這會關閉工作台的雲端直連、應用程式連線、公開資料更新及模型下載。本機服務及其他程式仍可自行連網。
 
 ## 從一張圖開始做影片
 
