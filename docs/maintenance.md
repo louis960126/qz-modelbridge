@@ -2,7 +2,13 @@
 
 [Project](../README.md) · [User guide](quickstart.zh-TW.md) · [Workflow API](workflows.md)
 
-The updater has three separate jobs. A public directory suggests IDs. A provider's authenticated listing reflects account access at that moment. API contracts describe how to send a request. Only a successful text request verifies generation for the chosen model, interface and account.
+The provider updater has three separate jobs. A public directory suggests IDs. A provider's authenticated listing reflects account access at that moment. API contracts describe how to send a request. Only a successful text request verifies generation for the chosen model, interface and account.
+
+## Local video model updates
+
+The [video workflow](film.md) uses an independent opt-in control and six weight records in `lib/weights.json`. A provider check cannot change the weights. The video updater reads Hugging Face public metadata for the selected set only. It uses a fixed repository, path and license identifier and restricts accepted size changes to at most 1% or 4 MiB, whichever is smaller. A new revision with identical content needs no repeat download. A changed digest is verified against the metadata and the bundled tensor layout before activation.
+
+For a new family or architecture, verify the publisher, model terms, filenames, license identifier, byte lengths, hashes and all tensor shapes. Confirm matching native nodes and dimensions in ComfyUI. Check low-space handling, interrupted download, previous versions, both offline and connected startup, file integrity and real video output before updating the catalog. Run `node --test` and rebuild the Windows executable with `node build.cjs` for distribution.
 
 ## Check the current installation
 

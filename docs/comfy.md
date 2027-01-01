@@ -89,7 +89,7 @@ The sampler count comes from ComfyUI. Decode, frame retrieval and browser encodi
 
 ## Generate new frames with Wan 2.1
 
-Check [ComfyUI's Wan 2.1 guide](https://docs.comfy.org/tutorials/video/wan/wan-video) and [model license](https://huggingface.co/Comfy-Org/Wan-2.1) before choosing your files. No weights are bundled or downloaded. Use a text-to-video model, compatible UMT5 encoder and Wan VAE. The list shows candidates. Check compatibility separately.
+Check [ComfyUI's Wan 2.1 guide](https://docs.comfy.org/tutorials/video/wan/wan-video) and [model license](https://huggingface.co/Comfy-Org/Wan-2.1) before choosing your files. Weights are separate. Use [One-click video](film.md) to review terms, download supported files and enable compatible updates. Use a text-to-video model, compatible UMT5 encoder and Wan VAE. The list shows candidates. Check compatibility separately.
 
 1. Choose **Text to video · Wan 2.1** in the team editor and click **Check connection & models**. For a standalone job, use **Images & video → AI video → Check connection**.
 2. Choose the three corresponding `.safetensors` files. Start small with 512 × 288, 17 frames and a prompt such as “Static camera, morning light on the coast, small waves rolling onto sand.” The supported lengths are 17, 33, 49, 65 and 81 frames at 16 fps. Choose 1–50 steps. Time and VRAM requirements depend on the model and settings.
